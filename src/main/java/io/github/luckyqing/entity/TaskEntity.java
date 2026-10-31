@@ -64,7 +64,7 @@ public class TaskEntity extends BaseEntity {
     private BigDecimal totalHours;
 
     /**
-     * 状态
+     * 状态，见 {@link io.github.luckyqing.enums.TaskStatusEnum}
      */
     @TableField("status")
     private Integer status;

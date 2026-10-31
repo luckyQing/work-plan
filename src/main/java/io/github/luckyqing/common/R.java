@@ -1,5 +1,6 @@
 package io.github.luckyqing.common;
 
+import io.github.luckyqing.enums.ResultCodeEnum;
 import lombok.Data;
 
 /**
@@ -10,7 +11,7 @@ import lombok.Data;
 @Data
 public class R<T> {
 
-    /** 状态码: 200成功, 401未登录, 500失败 */
+    /** 状态码，见 {@link ResultCodeEnum} */
     private int code;
 
     /** 提示信息 */
@@ -24,8 +25,8 @@ public class R<T> {
      */
     public static <T> R<T> ok(T data) {
         R<T> r = new R<>();
-        r.setCode(200);
-        r.setMsg("success");
+        r.setCode(ResultCodeEnum.SUCCESS.getCode());
+        r.setMsg(ResultCodeEnum.SUCCESS.getMsg());
         r.setData(data);
         return r;
     }
@@ -38,13 +39,17 @@ public class R<T> {
     }
 
     /**
-     * 失败（默认500）
+     * 失败（默认 {@link ResultCodeEnum#FAIL}）
      */
     public static <T> R<T> fail(String msg) {
-        R<T> r = new R<>();
-        r.setCode(500);
-        r.setMsg(msg);
-        return r;
+        return fail(ResultCodeEnum.FAIL, msg);
+    }
+
+    /**
+     * 失败（指定状态码）
+     */
+    public static <T> R<T> fail(ResultCodeEnum resultCode, String msg) {
+        return fail(resultCode.getCode(), msg);
     }
 
     /**

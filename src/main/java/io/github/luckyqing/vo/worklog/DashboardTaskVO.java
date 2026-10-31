@@ -41,7 +41,7 @@ public class DashboardTaskVO {
     /** 累计已录入工时 */
     private BigDecimal totalLoggedHours;
 
-    /** 任务状态: 0待开始 1进行中 2已完成 */
+    /** 任务状态，见 {@link io.github.luckyqing.enums.TaskStatusEnum} */
     private Integer status;
 
     /** 完成进度百分比（0-100） */

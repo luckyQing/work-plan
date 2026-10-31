@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import io.github.luckyqing.common.JwtUtil;
 import io.github.luckyqing.common.R;
 import io.github.luckyqing.entity.UserEntity;
+import io.github.luckyqing.enums.EnableStatusEnum;
 import io.github.luckyqing.resposity.UserResposity;
 import io.github.luckyqing.vo.auth.LoginReqVO;
 import io.github.luckyqing.vo.auth.LoginRespVO;
@@ -37,7 +38,7 @@ public class AuthService {
         if (user == null) {
             return R.fail("用户不存在");
         }
-        if (user.getStatus() != 1) {
+        if (!EnableStatusEnum.ENABLED.is(user.getStatus())) {
             return R.fail("账号已禁用");
         }
         if (!DigestUtil.md5Hex(reqVO.getPassword()).equals(user.getPassword())) {

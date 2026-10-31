@@ -5,6 +5,8 @@ import io.github.luckyqing.entity.PermissionEntity;
 import io.github.luckyqing.entity.RoleEntity;
 import io.github.luckyqing.entity.RolePermissionEntity;
 import io.github.luckyqing.entity.UserRoleEntity;
+import io.github.luckyqing.enums.EnableStatusEnum;
+import io.github.luckyqing.enums.PermTypeEnum;
 import io.github.luckyqing.resposity.PermissionResposity;
 import io.github.luckyqing.resposity.RoleResposity;
 import io.github.luckyqing.resposity.RolePermissionResposity;
@@ -34,6 +36,10 @@ public class PermissionService {
     private static final String KEY_CODES = "perm:codes:";
     private static final String KEY_MENUS = "perm:menus:";
     private static final long CACHE_TTL = 24 * 60; // 24小时（分钟）
+    /** 顶级权限的父ID */
+    private static final Long ROOT_PARENT_ID = 0L;
+    /** 默认排序号 */
+    private static final Integer DEFAULT_SORT_ORDER = 0;
 
     @Autowired
     private PermissionResposity permissionResposity;
@@ -78,7 +84,7 @@ public class PermissionService {
     public List<PermissionEntity> getUserMenus(Long userId) {
         List<PermissionEntity> perms = permissionResposity.selectByUserId(userId);
         return perms.stream()
-                .filter(p -> "menu".equals(p.getPermType()))
+                .filter(p -> PermTypeEnum.MENU.is(p.getPermType()))
                 .sorted(Comparator.comparingInt(PermissionEntity::getSortOrder))
                 .collect(Collectors.toList());
     }
@@ -92,16 +98,16 @@ public class PermissionService {
 
     /** 查询所有权限 */
     public List<PermissionRespVO> listAllPermissions() {
+        // 逻辑删除条件（deleted = 0）由 MyBatis-Plus @TableLogic 自动追加
         return permissionResposity.list(new LambdaQueryWrapper<PermissionEntity>()
-                .eq(PermissionEntity::getDeleted, 0)
                 .orderByAsc(PermissionEntity::getSortOrder))
                 .stream().map(this::toPermVO).collect(Collectors.toList());
     }
 
     /** 查询所有角色 */
     public List<RoleRespVO> listAllRoles() {
-        return roleResposity.list(new LambdaQueryWrapper<RoleEntity>()
-                .eq(RoleEntity::getDeleted, 0))
+        // 逻辑删除条件（deleted = 0）由 MyBatis-Plus @TableLogic 自动追加
+        return roleResposity.list()
                 .stream().map(this::toRoleVO).collect(Collectors.toList());
     }
 
@@ -179,7 +185,7 @@ public class PermissionService {
         role.setRoleCode(reqVO.getRoleCode());
         role.setRoleName(reqVO.getRoleName());
         role.setDescription(reqVO.getDescription());
-        role.setStatus(reqVO.getStatus() != null ? reqVO.getStatus() : 1);
+        role.setStatus(reqVO.getStatus() != null ? reqVO.getStatus() : EnableStatusEnum.ENABLED.getCode());
         roleResposity.save(role);
     }
 
@@ -234,9 +240,9 @@ public class PermissionService {
         p.setPermName(reqVO.getPermName());
         p.setPermType(reqVO.getPermType());
         p.setPermPath(reqVO.getPermPath());
-        p.setParentId(reqVO.getParentId() != null ? reqVO.getParentId() : 0L);
-        p.setSortOrder(reqVO.getSortOrder() != null ? reqVO.getSortOrder() : 0);
-        p.setStatus(reqVO.getStatus() != null ? reqVO.getStatus() : 1);
+        p.setParentId(reqVO.getParentId() != null ? reqVO.getParentId() : ROOT_PARENT_ID);
+        p.setSortOrder(reqVO.getSortOrder() != null ? reqVO.getSortOrder() : DEFAULT_SORT_ORDER);
+        p.setStatus(reqVO.getStatus() != null ? reqVO.getStatus() : EnableStatusEnum.ENABLED.getCode());
         return p;
     }
 }

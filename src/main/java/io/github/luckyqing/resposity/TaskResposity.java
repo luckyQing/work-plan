@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import io.github.luckyqing.convert.EntityConvert;
 import io.github.luckyqing.entity.TaskEntity;
 import io.github.luckyqing.entity.dataobject.TaskDO;
+import io.github.luckyqing.enums.TaskStatusEnum;
 import io.github.luckyqing.mapper.TaskMapper;
 import io.github.luckyqing.vo.task.TaskListReqVO;
 import io.github.luckyqing.vo.task.TaskRespVO;
@@ -96,14 +97,14 @@ public class TaskResposity extends ServiceImpl<TaskMapper, TaskEntity> {
     }
 
     /**
-     * 将任务标记为已完成（status=2）
+     * 将任务标记为已完成
      *
      * @param taskId 任务ID
      */
     public void completeTask(Long taskId) {
         TaskEntity task = new TaskEntity();
         task.setId(taskId);
-        task.setStatus(2);
+        task.setStatus(TaskStatusEnum.DONE.getCode());
         updateById(task);
     }
 

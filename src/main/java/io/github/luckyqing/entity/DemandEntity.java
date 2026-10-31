@@ -46,7 +46,7 @@ public class DemandEntity extends BaseEntity {
     private String description;
 
     /**
-     * 状态（字典值）
+     * 状态（字典值），见 {@link io.github.luckyqing.enums.DemandStatusEnum}
      */
     @TableField("status")
     private Integer status;

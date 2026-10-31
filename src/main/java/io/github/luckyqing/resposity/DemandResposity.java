@@ -7,6 +7,8 @@ import io.github.luckyqing.convert.EntityConvert;
 import io.github.luckyqing.entity.DemandEntity;
 import io.github.luckyqing.entity.TaskEntity;
 import io.github.luckyqing.entity.dataobject.DemandDO;
+import io.github.luckyqing.enums.DemandStatusEnum;
+import io.github.luckyqing.enums.TaskStatusEnum;
 import io.github.luckyqing.mapper.DemandMapper;
 import io.github.luckyqing.vo.demand.DemandRespVO;
 import io.github.luckyqing.vo.demand.DemandSaveReqVO;
@@ -127,23 +129,18 @@ public class DemandResposity extends ServiceImpl<DemandMapper, DemandEntity> {
     @Autowired
     private TaskResposity taskService;
 
-    /** 需求状态值常量（与字典 demand_status 的 config_value 对应） */
-    private static final int STATUS_TODO = 10;
-    private static final int STATUS_DOING = 20;
-    private static final int STATUS_DONE = 30;
-
     /** 开始需求 */
     public R<Void> startDemand(Long id) {
         DemandEntity demand = getById(id);
         if (demand == null) {
             return R.fail("需求不存在");
         }
-        if (demand.getStatus() != null && demand.getStatus() != STATUS_TODO) {
+        if (demand.getStatus() != null && !DemandStatusEnum.TODO.is(demand.getStatus())) {
             return R.fail("只有待开始的需求才能开始");
         }
         DemandEntity update = new DemandEntity();
         update.setId(id);
-        update.setStatus(STATUS_DOING);
+        update.setStatus(DemandStatusEnum.DOING.getCode());
         updateById(update);
         return R.ok();
     }
@@ -154,19 +151,19 @@ public class DemandResposity extends ServiceImpl<DemandMapper, DemandEntity> {
         if (demand == null) {
             return R.fail("需求不存在");
         }
-        if (demand.getStatus() == null || demand.getStatus() != STATUS_DOING) {
+        if (!DemandStatusEnum.DOING.is(demand.getStatus())) {
             return R.fail("只有进行中的需求才能完成");
         }
         // 检查该需求下是否有未完成的任务
         long unfinished = taskService.count(new LambdaQueryWrapper<TaskEntity>()
                 .eq(TaskEntity::getDemandId, id)
-                .ne(TaskEntity::getStatus, 2)); // status=2 表示已完成
+                .ne(TaskEntity::getStatus, TaskStatusEnum.DONE.getCode()));
         if (unfinished > 0) {
             return R.fail("该需求下还有 " + unfinished + " 个未完成的任务，无法完成");
         }
         DemandEntity update = new DemandEntity();
         update.setId(id);
-        update.setStatus(STATUS_DONE);
+        update.setStatus(DemandStatusEnum.DONE.getCode());
         updateById(update);
         return R.ok();
     }
@@ -174,7 +171,7 @@ public class DemandResposity extends ServiceImpl<DemandMapper, DemandEntity> {
     /** 查询进行中的需求（周排期录入任务用） */
     public List<DemandRespVO> listActiveDemands() {
         List<DemandEntity> list = list(new LambdaQueryWrapper<DemandEntity>()
-                .eq(DemandEntity::getStatus, STATUS_DOING)
+                .eq(DemandEntity::getStatus, DemandStatusEnum.DOING.getCode())
                 .orderByDesc(DemandEntity::getCreateTime));
         return EntityConvert.INSTANCE.toDemandDOList(list).stream()
                 .map(this::toRespVO).collect(Collectors.toList());

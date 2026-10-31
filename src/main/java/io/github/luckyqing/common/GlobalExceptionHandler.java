@@ -1,5 +1,6 @@
 package io.github.luckyqing.common;
 
+import io.github.luckyqing.enums.ResultCodeEnum;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.authz.AuthorizationException;
 import org.apache.shiro.authz.UnauthorizedException;
@@ -53,7 +54,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({UnauthorizedException.class, AuthorizationException.class})
     public R<Void> handleUnauthorized(Exception e, HttpServletRequest request) {
         log.warn("无权限访问 {} 参数={}", reqLine(request), params(request));
-        return R.fail(403, "无权限访问");
+        return R.fail(ResultCodeEnum.FORBIDDEN, ResultCodeEnum.FORBIDDEN.getMsg());
     }
 
     /**

@@ -8,6 +8,7 @@ import io.github.luckyqing.entity.TaskEntity;
 import io.github.luckyqing.entity.WorkLogEntity;
 import io.github.luckyqing.entity.dataobject.TaskDO;
 import io.github.luckyqing.entity.dataobject.WorkLogDO;
+import io.github.luckyqing.enums.TaskStatusEnum;
 import io.github.luckyqing.mapper.WorkLogMapper;
 import io.github.luckyqing.vo.worklog.DashboardTaskVO;
 import io.github.luckyqing.vo.worklog.WorkLogRespVO;
@@ -33,6 +34,12 @@ import java.util.stream.Collectors;
  */
 @Service
 public class WorkLogResposity extends ServiceImpl<WorkLogMapper, WorkLogEntity> {
+
+    /** 查询超期任务时使用的起始日期下限 */
+    private static final String OVERDUE_QUERY_START_DATE = "2000-01-01";
+
+    /** 进度百分比上限 */
+    private static final int FULL_PERCENT = 100;
 
     @Autowired
     private TaskResposity taskService;
@@ -66,7 +73,7 @@ public class WorkLogResposity extends ServiceImpl<WorkLogMapper, WorkLogEntity> 
 
     /**
      * 获取工作台数据：今日任务卡片列表
-     * 包含今日进行中的任务 + 超期未完成的任务（end_date < today 且 status != 2）
+     * 包含今日进行中的任务 + 超期未完成的任务（end_date < today 且 status != 已完成）
      * 超期任务排在后面，通过 overdue 字段标记
      */
     public List<DashboardTaskVO> getDashboardTasks(Long userId, String today) {
@@ -75,12 +82,12 @@ public class WorkLogResposity extends ServiceImpl<WorkLogMapper, WorkLogEntity> 
                 .filter(t -> t.getAssigneeId().equals(userId))
                 .collect(Collectors.toList());
 
-        // 2. 超期未完成任务（end_date < today 且 status != 2）
+        // 2. 超期未完成任务（end_date < today 且 status != 已完成）
         // 查询 end_date 在 today 之前的任务，再过滤未完成
-        List<TaskDO> overdueTasks = taskService.getByDateRange("2000-01-01", today).stream()
+        List<TaskDO> overdueTasks = taskService.getByDateRange(OVERDUE_QUERY_START_DATE, today).stream()
                 .filter(t -> t.getAssigneeId().equals(userId))
                 .filter(t -> t.getEndDate() != null && t.getEndDate().toString().compareTo(today) < 0)
-                .filter(t -> t.getStatus() == null || t.getStatus() != 2)
+                .filter(t -> !TaskStatusEnum.DONE.is(t.getStatus()))
                 .collect(Collectors.toList());
 
         // 合并：今日任务在前，超期任务在后
@@ -129,17 +136,17 @@ public class WorkLogResposity extends ServiceImpl<WorkLogMapper, WorkLogEntity> 
 
             // 计算进度百分比
             if (task.getTotalHours() != null && task.getTotalHours().compareTo(BigDecimal.ZERO) > 0) {
-                int pct = totalH.multiply(BigDecimal.valueOf(100))
+                int pct = totalH.multiply(BigDecimal.valueOf(FULL_PERCENT))
                         .divide(task.getTotalHours(), 0, java.math.RoundingMode.HALF_UP).intValue();
-                vo.setProgressPercent(Math.min(pct, 100));
+                vo.setProgressPercent(Math.min(pct, FULL_PERCENT));
             } else {
-                vo.setProgressPercent(task.getStatus() != null && task.getStatus() == 2 ? 100 : 0);
+                vo.setProgressPercent(TaskStatusEnum.DONE.is(task.getStatus()) ? FULL_PERCENT : 0);
             }
 
             // 标记超期未完成
             boolean isOverdue = task.getEndDate() != null
                     && task.getEndDate().toString().compareTo(today) < 0
-                    && (task.getStatus() == null || task.getStatus() != 2);
+                    && !TaskStatusEnum.DONE.is(task.getStatus());
             vo.setOverdue(isOverdue);
             if (task.getDemandId() != null) {
                 DemandEntity demand = demandService.getById(task.getDemandId());

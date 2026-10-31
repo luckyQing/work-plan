@@ -42,7 +42,7 @@ public class TaskRespVO {
     /** 预估工时 */
     private BigDecimal totalHours;
 
-    /** 状态: 0待开始 1进行中 2已完成 */
+    /** 状态，见 {@link io.github.luckyqing.enums.TaskStatusEnum} */
     private Integer status;
 
     /** 任务描述 */

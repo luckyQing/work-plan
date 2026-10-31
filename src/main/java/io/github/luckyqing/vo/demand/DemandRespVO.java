@@ -30,10 +30,10 @@ public class DemandRespVO {
     /** 需求描述 */
     private String description;
 
-    /** 状态: 0待开始 1进行中 2已完成 */
+    /** 状态，见 {@link io.github.luckyqing.enums.DemandStatusEnum} */
     private Integer status;
 
-    /** 优先级: 0低 1中 2高 */
+    /** 优先级（字典 priority 的 config_value） */
     private Integer priority;
 
     /** 创建人ID */

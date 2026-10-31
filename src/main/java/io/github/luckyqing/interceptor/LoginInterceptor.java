@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.luckyqing.common.JwtUtil;
 import io.github.luckyqing.common.R;
 import io.github.luckyqing.common.UserContext;
+import io.github.luckyqing.enums.ResultCodeEnum;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
@@ -30,13 +32,13 @@ public class LoginInterceptor implements HandlerInterceptor {
             token = token.substring(7);
         }
         if (token == null || token.isEmpty()) {
-            writeError(response, 401, "未登录");
+            writeError(response, ResultCodeEnum.UNAUTHORIZED, "未登录");
             return false;
         }
 
         Long userId = JwtUtil.getUserId(token);
         if (userId == null) {
-            writeError(response, 401, "登录已过期");
+            writeError(response, ResultCodeEnum.UNAUTHORIZED, "登录已过期");
             return false;
         }
 
@@ -50,9 +52,9 @@ public class LoginInterceptor implements HandlerInterceptor {
         UserContext.clear();
     }
 
-    private void writeError(HttpServletResponse response, int code, String msg) throws Exception {
+    private void writeError(HttpServletResponse response, ResultCodeEnum code, String msg) throws Exception {
         response.setContentType("application/json;charset=UTF-8");
-        response.setStatus(200);
+        response.setStatus(HttpStatus.OK.value());
         response.getWriter().write(objectMapper.writeValueAsString(R.fail(code, msg)));
     }
 }

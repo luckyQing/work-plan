@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.luckyqing.common.JwtUtil;
 import io.github.luckyqing.common.R;
 import io.github.luckyqing.common.UserContext;
+import io.github.luckyqing.enums.ResultCodeEnum;
 import org.apache.shiro.web.filter.authc.BasicHttpAuthenticationFilter;
 import org.springframework.http.HttpStatus;
 
@@ -58,7 +59,7 @@ public class JwtFilter extends BasicHttpAuthenticationFilter {
         HttpServletResponse res = (HttpServletResponse) response;
         res.setContentType("application/json;charset=UTF-8");
         res.setStatus(HttpStatus.OK.value());
-        res.getWriter().write(objectMapper.writeValueAsString(R.fail(401, "未登录或登录已过期")));
+        res.getWriter().write(objectMapper.writeValueAsString(R.fail(ResultCodeEnum.UNAUTHORIZED, "未登录或登录已过期")));
         return false;
     }
 

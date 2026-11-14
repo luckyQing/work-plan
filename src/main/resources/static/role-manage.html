@@ -144,9 +144,9 @@ function renderRoles(list) {
             '<td>' + (r.description || '-') + '</td>' +
             '<td><span class="status-tag ' + sc + '">' + st + '</span></td>' +
             '<td class="actions">' +
-                '<button class="btn btn-sm btn-primary" onclick="showEditModal(' + r.id + ')">编辑</button>' +
-                '<button class="btn btn-sm" onclick="showPermModal(' + r.id + ')">分配权限</button>' +
-                '<button class="btn btn-sm btn-danger" onclick="deleteRole(' + r.id + ')">删除</button>' +
+                '<button class="btn btn-sm btn-primary" onclick="showEditModal(\'' + r.id + '\')">编辑</button>' +
+                '<button class="btn btn-sm" onclick="showPermModal(\'' + r.id + '\')">分配权限</button>' +
+                '<button class="btn btn-sm btn-danger" onclick="deleteRole(\'' + r.id + '\')">删除</button>' +
             '</td></tr>';
     });
 }
@@ -186,7 +186,7 @@ function saveRole() {
         status: parseInt(document.getElementById('formRoleStatus').value)
     };
     if (!data.roleCode || !data.roleName) { alert('请填写角色标识和名称'); return; }
-    if (id) data.id = parseInt(id);
+    if (id) data.id = id;
     api('/api/permission/roles', id ? 'PUT' : 'POST', data).then(function(res) {
         if (res.code === 200) { closeModal('roleModal'); loadRoles(); }
         else { alert(res.msg); }
@@ -240,10 +240,10 @@ function renderPermTree(perms, checkedIds) {
 }
 
 function savePermissions() {
-    var roleId = parseInt(document.getElementById('permRoleId').value);
+    var roleId = document.getElementById('permRoleId').value;
     var checked = [];
     document.querySelectorAll('#permTree input[type=checkbox]:checked').forEach(function(cb) {
-        checked.push(parseInt(cb.value));
+        checked.push(cb.value);
     });
     api('/api/permission/role/permissions', 'POST', { roleId: roleId, permissionIds: checked }).then(function(res) {
         if (res.code === 200) { closeModal('permModal'); alert('权限保存成功'); }

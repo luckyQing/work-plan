@@ -184,10 +184,10 @@ function renderTable() {
             '<td>' + c.configValue + '</td>' +
             '<td><span class="status-tag ' + statusCls + '">' + statusTxt + '</span></td>' +
             '<td class="actions">' +
-                '<button class="btn btn-sm btn-primary" onclick="showEditModal(' + c.id + ')">编辑</button>' +
-                '<button class="btn-link" onclick="moveSort(' + c.id + ',-1)">↑</button>' +
-                '<button class="btn-link" onclick="moveSort(' + c.id + ',1)">↓</button>' +
-                '<button class="btn btn-sm btn-danger" onclick="deleteConfig(' + c.id + ')">删除</button>' +
+                '<button class="btn btn-sm btn-primary" onclick="showEditModal(\'' + c.id + '\')">编辑</button>' +
+                '<button class="btn-link" onclick="moveSort(\'' + c.id + '\',-1)">↑</button>' +
+                '<button class="btn-link" onclick="moveSort(\'' + c.id + '\',1)">↓</button>' +
+                '<button class="btn btn-sm btn-danger" onclick="deleteConfig(\'' + c.id + '\')">删除</button>' +
             '</td></tr>';
     });
 }
@@ -232,7 +232,7 @@ function saveConfig() {
         status: parseInt(document.getElementById('formStatus').value)
     };
     if (!data.configLabel || !data.configValue) { alert('请填写显示名称和配置值'); return; }
-    if (id) data.id = parseInt(id);
+    if (id) data.id = id;
     api('/api/config', id ? 'PUT' : 'POST', data).then(function(res) {
         if (res.code === 200) { closeModal(); loadConfigs(); }
         else alert(res.msg);

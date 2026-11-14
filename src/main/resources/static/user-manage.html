@@ -136,8 +136,8 @@ function loadUsers() {
                 '<td><span class="status-tag ' + statusCls + '">' + statusTxt + '</span></td>' +
                 '<td>' + time + '</td>' +
                 '<td class="actions">' +
-                    '<button class="btn btn-sm btn-primary" onclick="showEditModal(' + u.id + ')">编辑</button>' +
-                    '<button class="btn btn-sm btn-danger" onclick="deleteUser(' + u.id + ')">删除</button>' +
+                    '<button class="btn btn-sm btn-primary" onclick="showEditModal(\'' + u.id + '\')">编辑</button>' +
+                    '<button class="btn btn-sm btn-danger" onclick="deleteUser(\'' + u.id + '\')">删除</button>' +
                 '</td></tr>';
         });
     });
@@ -187,7 +187,7 @@ function saveUser() {
     if (!data.username || !data.realName) { alert('请填写用户名和姓名'); return; }
     if (!id && !data.password) { alert('新增用户请填写密码'); return; }
     var method = id ? 'PUT' : 'POST';
-    if (id) data.id = parseInt(id);
+    if (id) data.id = id;
     api('/api/user', method, data).then(function(res) {
         if (res.code === 200) { closeModal(); loadUsers(); }
         else { alert(res.msg); }

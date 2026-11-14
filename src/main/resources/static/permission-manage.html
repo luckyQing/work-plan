@@ -161,8 +161,8 @@ function renderPage() {
                 '<td>' + (p.permPath || '-') + '</td>' +
                 '<td>' + (p.sortOrder || 0) + '</td>' +
                 '<td class="actions">' +
-                    '<button class="btn btn-sm btn-primary" onclick="showEditPermModal(' + p.id + ')">编辑</button>' +
-                    '<button class="btn btn-sm btn-danger" onclick="deletePerm(' + p.id + ')">删除</button>' +
+                    '<button class="btn btn-sm btn-primary" onclick="showEditPermModal(\'' + p.id + '\')">编辑</button>' +
+                    '<button class="btn btn-sm btn-danger" onclick="deletePerm(\'' + p.id + '\')">删除</button>' +
                 '</td></tr>';
         });
     }
@@ -228,7 +228,7 @@ function savePerm() {
         status: 1
     };
     if (!data.permCode || !data.permName) { alert('请填写权限标识和名称'); return; }
-    if (id) data.id = parseInt(id);
+    if (id) data.id = id;
     api('/api/permission', id ? 'PUT' : 'POST', data).then(function(res) {
         if (res.code === 200) { closeModal(); loadPerms(); }
         else { alert(res.msg); }

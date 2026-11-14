@@ -848,11 +848,10 @@ function saveTask() {
     });
     if (!valid) return;
     if (id) {
-        data.id = parseInt(id);
-        // 前端校验：非管理员只能编辑自己的任务
+        data.id = id;
+        // 前端校验：非管理员只能编辑自己的任务（ID 统一按字符串比较，避免大数精度丢失）
         if (currentUser && currentUser.role !== 'ADMIN') {
-            var assigneeId = parseInt(data.assigneeId);
-            if (assigneeId !== currentUser.userId) {
+            if (String(data.assigneeId) !== String(currentUser.userId)) {
                 alert('无权编辑他人的任务');
                 return;
             }
@@ -882,7 +881,7 @@ function saveDemand() {
         totalHours: parseFloat(document.getElementById('demandHours').value) || 0, description: document.getElementById('demandDesc').value };
     if (!data.demandName) { alert('请输入需求名称'); return; }
     if (!data.demandType) { alert('请选择需求类型'); return; }
-    if (id) data.id = parseInt(id);
+    if (id) data.id = id;
     api('/api/demand', id ? 'PUT' : 'POST', data).then(function(res) {
         if (res.code === 200) { closeModal('demandModal'); loadSchedule(); } else alert(res.msg);
     });

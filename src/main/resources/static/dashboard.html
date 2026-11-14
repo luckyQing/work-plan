@@ -201,8 +201,8 @@ function loadDashboard() {
                 '<div class="card-footer">' +
                     '<span class="today-logged">今日已录入：' + todayH + '小时</span>' +
                     '<div class="card-btns">' +
-                        (!done ? '<button class="log-btn" onclick="showLogModal(' + t.taskId + ', \'' + t.taskName.replace(/'/g, "\\'") + '\')">录入工时</button>' : '') +
-                        (!done ? '<button class="complete-btn" onclick="completeTask(' + t.taskId + ')">完成</button>' : '') +
+                        (!done ? '<button class="log-btn" onclick="showLogModal(\'' + t.taskId + '\', \'' + t.taskName.replace(/'/g, "\\'") + '\')">录入工时</button>' : '') +
+                        (!done ? '<button class="complete-btn" onclick="completeTask(\'' + t.taskId + '\')">完成</button>' : '') +
                     '</div>' +
                 '</div>' +
                 (done ? '<div class="done-stamp">已完成</div>' : '');
@@ -225,7 +225,7 @@ function loadTodayLogs() {
                 '<td class="task-name-cell" title="' + (l.taskName || '') + '">' + (l.taskName || '-') + '</td>' +
                 '<td>' + l.hours + '</td>' +
                 '<td>' + time + '</td>' +
-                '<td><button class="del-btn" onclick="deleteLog(' + l.id + ')">删除</button></td>' +
+                '<td><button class="del-btn" onclick="deleteLog(\'' + l.id + '\')">删除</button></td>' +
                 '</tr>';
         });
         document.getElementById('totalHours').textContent = total.toFixed(1);
@@ -247,7 +247,7 @@ function submitLog() {
     if (!taskId) { alert('请选择任务'); return; }
     if (!hours || parseFloat(hours) <= 0) { alert('请输入有效工时'); return; }
     api('/api/worklog', 'POST', {
-        taskId: parseInt(taskId),
+        taskId: taskId,
         logDate: document.getElementById('logDate').value,
         hours: parseFloat(hours),
         remark: document.getElementById('logRemark').value

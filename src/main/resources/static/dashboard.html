@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>工作台 - 任务排期管理系统</title>
     <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/common.css">
     <style>
         .main-content { display: flex; flex-direction: column; overflow: hidden; }
         .page-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 0; }
@@ -69,18 +70,7 @@
         .log-table .del-btn:hover { color: #ff4d4f; }
         .log-list-wrap { flex: 1; overflow-y: auto; }
         /* 弹窗 */
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
-        .modal-overlay.active { display: flex; }
-        .modal { background: #fff; border-radius: 8px; padding: 24px; width: 400px; max-width: 90%; }
-        .modal h3 { margin-bottom: 16px; font-size: 17px; }
-        .form-group { margin-bottom: 14px; }
-        .form-group label { display: block; margin-bottom: 4px; font-size: 14px; color: #666; }
-        .form-group input, .form-group textarea { width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; }
-        .form-group textarea { height: 70px; resize: vertical; }
-        .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
-        .btn { padding: 6px 16px; border: 1px solid #d9d9d9; border-radius: 4px; cursor: pointer; font-size: 14px; background: #fff; }
-        .btn-primary { background: #1890ff; color: #fff; border-color: #1890ff; }
-        .btn-primary:hover { background: #40a9ff; }
+        .modal { width: 400px; }
     </style>
 </head>
 <body>

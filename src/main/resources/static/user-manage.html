@@ -86,7 +86,7 @@ function loadDepts() {
 
 function loadUsers() {
     var dept = document.getElementById('filterDept').value;
-    var url = '/api/user/list';
+    var url = 'api/user/list';
     if (dept) url += '?dept=' + encodeURIComponent(dept);
     api(url).then(function(res) {
         if (res.code !== 200) return;
@@ -125,7 +125,7 @@ function showAddModal() {
 }
 
 function showEditModal(id) {
-    api('/api/user/' + id).then(function(res) {
+    api('api/user/' + id).then(function(res) {
         if (res.code !== 200 || !res.data) return;
         var u = res.data;
         document.getElementById('userModalTitle').textContent = '编辑用户';
@@ -157,7 +157,7 @@ function saveUser() {
     if (!id && !data.password) { alert('新增用户请填写密码'); return; }
     var method = id ? 'PUT' : 'POST';
     if (id) data.id = id;
-    api('/api/user', method, data).then(function(res) {
+    api('api/user', method, data).then(function(res) {
         if (res.code === 200) { closeModal(); loadUsers(); }
         else { alert(res.msg); }
     });
@@ -165,7 +165,7 @@ function saveUser() {
 
 function deleteUser(id) {
     if (!confirm('确定删除该用户？')) return;
-    api('/api/user/' + id, 'DELETE').then(function(res) {
+    api('api/user/' + id, 'DELETE').then(function(res) {
         if (res.code === 200) loadUsers();
         else alert(res.msg);
     });
@@ -193,10 +193,10 @@ function getDictLabel(type, value) {
     }
     return value;
 }
-api('/api/config/all').then(function(res) {
+api('api/config/all').then(function(res) {
     if (res.code === 200) dictData = res.data || {};
     // 角色从角色管理接口加载，不再用字典
-    api('/api/permission/roles').then(function(r) {
+    api('api/permission/roles').then(function(r) {
         if (r.code === 200) {
             allRoles = r.data || [];
             var sel = document.getElementById('formRole');

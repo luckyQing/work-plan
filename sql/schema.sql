@@ -368,7 +368,7 @@ INSERT INTO `t_work_log` (`id`, `task_id`, `user_id`, `log_date`, `hours`, `rema
 
 -- ============================================================
 -- ShardingSphere 按日分表：批量创建 t_work_log_yyyyMMdd 分表
--- 分表日期范围需与 application.yml 中 sharding.work-log.start-date / end-date 保持一致
+-- 分表日期范围需与 application.yaml 中 sharding.work-log.start-date / end-date 保持一致
 -- 以下使用存储过程批量建表（2026-01-01 ~ 2027-12-31）
 -- ============================================================
 DROP PROCEDURE IF EXISTS create_work_log_sharding_tables;

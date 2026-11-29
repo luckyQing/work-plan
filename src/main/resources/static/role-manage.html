@@ -86,7 +86,7 @@ function closeModal(id) { document.getElementById(id).classList.remove('active')
 var allRolesData = [];
 
 function loadRoles() {
-    api('/api/permission/roles').then(function(res) {
+    api('api/permission/roles').then(function(res) {
         if (res.code !== 200) return;
         allRolesData = res.data || [];
         renderRoles(allRolesData);
@@ -138,7 +138,7 @@ function showAddModal() {
 }
 
 function showEditModal(id) {
-    api('/api/permission/roles').then(function(res) {
+    api('api/permission/roles').then(function(res) {
         var role = (res.data || []).find(function(r) { return r.id === id; });
         if (!role) return;
         document.getElementById('roleModalTitle').textContent = '编辑角色';
@@ -162,7 +162,7 @@ function saveRole() {
     };
     if (!data.roleCode || !data.roleName) { alert('请填写角色标识和名称'); return; }
     if (id) data.id = id;
-    api('/api/permission/roles', id ? 'PUT' : 'POST', data).then(function(res) {
+    api('api/permission/roles', id ? 'PUT' : 'POST', data).then(function(res) {
         if (res.code === 200) { closeModal('roleModal'); loadRoles(); }
         else { alert(res.msg); }
     });
@@ -170,7 +170,7 @@ function saveRole() {
 
 function deleteRole(id) {
     if (!confirm('确定删除该角色？')) return;
-    api('/api/permission/roles/' + id, 'DELETE').then(function(res) {
+    api('api/permission/roles/' + id, 'DELETE').then(function(res) {
         if (res.code === 200) loadRoles();
         else alert(res.msg);
     });
@@ -182,8 +182,8 @@ function showPermModal(roleId) {
     document.getElementById('permRoleId').value = roleId;
     // 并行加载所有权限和角色已有权限
     Promise.all([
-        api('/api/permission/list'),
-        api('/api/permission/role/' + roleId + '/permissions')
+        api('api/permission/list'),
+        api('api/permission/role/' + roleId + '/permissions')
     ]).then(function(results) {
         allPerms = results[0].data || [];
         var checkedIds = results[1].data || [];
@@ -220,7 +220,7 @@ function savePermissions() {
     document.querySelectorAll('#permTree input[type=checkbox]:checked').forEach(function(cb) {
         checked.push(cb.value);
     });
-    api('/api/permission/role/permissions', 'POST', { roleId: roleId, permissionIds: checked }).then(function(res) {
+    api('api/permission/role/permissions', 'POST', { roleId: roleId, permissionIds: checked }).then(function(res) {
         if (res.code === 200) { closeModal('permModal'); alert('权限保存成功'); }
         else { alert(res.msg); }
     });

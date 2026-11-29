@@ -284,7 +284,7 @@ function validateMs(type) {
 
 /* ===== 数据加载 ===== */
 function loadProjects() {
-    api('/api/project/list').then(function(res) {
+    api('api/project/list').then(function(res) {
         if (res.code !== 200) return;
         var html = '<option value="">请选择</option>';
         res.data.forEach(function(p) { html += '<option value="' + p.id + '">' + p.projectName + '</option>'; });
@@ -292,13 +292,13 @@ function loadProjects() {
     });
 }
 function loadUsers() {
-    return api('/api/user/list').then(function(res) {
+    return api('api/user/list').then(function(res) {
         if (res.code === 200) allUsers = res.data || [];
     });
 }
 
 function loadDemands() {
-    api('/api/demand/list').then(function(res) {
+    api('api/demand/list').then(function(res) {
         if (res.code !== 200) return;
         allDemands = res.data || [];
         if (!demandPager) {
@@ -372,7 +372,7 @@ function showAddModal() {
     document.getElementById('demandModal').classList.add('active');
 }
 function showEditModal(id) {
-    api('/api/demand/' + id).then(function(res) {
+    api('api/demand/' + id).then(function(res) {
         if (res.code !== 200 || !res.data) return;
         var d = res.data;
         resetForm();
@@ -433,34 +433,34 @@ function saveDemand() {
         devMembers: getMsValue('dev')
     };
     if (id) data.id = id;
-    api('/api/demand', id ? 'PUT' : 'POST', data).then(function(res) {
+    api('api/demand', id ? 'PUT' : 'POST', data).then(function(res) {
         if (res.code === 200) { closeModal(); loadDemands(); }
         else { alert(res.msg); }
     });
 }
 function deleteDemand(id) {
     if (!confirm('确定删除该需求？')) return;
-    api('/api/demand/' + id, 'DELETE').then(function(res) {
+    api('api/demand/' + id, 'DELETE').then(function(res) {
         if (res.code === 200) loadDemands(); else alert(res.msg);
     });
 }
 
 function startDemand(id) {
     if (!confirm('确定开始该需求？')) return;
-    api('/api/demand/' + id + '/start', 'POST').then(function(res) {
+    api('api/demand/' + id + '/start', 'POST').then(function(res) {
         if (res.code === 200) loadDemands(); else alert(res.msg);
     });
 }
 
 function completeDemand(id) {
     if (!confirm('确定完成该需求？需求下所有任务必须已完成。')) return;
-    api('/api/demand/' + id + '/complete', 'POST').then(function(res) {
+    api('api/demand/' + id + '/complete', 'POST').then(function(res) {
         if (res.code === 200) loadDemands(); else alert(res.msg);
     });
 }
 
 function loadAndInit() {
-    api('/api/config/all').then(function(res) {
+    api('api/config/all').then(function(res) {
         if (res.code === 200) dictData = res.data || {};
         fillSelect('formDemandType', 'demand_type', '需求');
         fillSelect('formPriority', 'priority', '1');

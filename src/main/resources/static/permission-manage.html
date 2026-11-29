@@ -80,7 +80,7 @@ function api(url, method, body) {
 function closeModal() { document.getElementById('permModal').classList.remove('active'); }
 
 function loadPerms() {
-    api('/api/permission/list').then(function(res) {
+    api('api/permission/list').then(function(res) {
         if (res.code !== 200) return;
         allPerms = res.data || [];
         filteredPerms = allPerms;
@@ -195,7 +195,7 @@ function savePerm() {
     };
     if (!data.permCode || !data.permName) { alert('请填写权限标识和名称'); return; }
     if (id) data.id = id;
-    api('/api/permission', id ? 'PUT' : 'POST', data).then(function(res) {
+    api('api/permission', id ? 'PUT' : 'POST', data).then(function(res) {
         if (res.code === 200) { closeModal(); loadPerms(); }
         else { alert(res.msg); }
     });
@@ -203,7 +203,7 @@ function savePerm() {
 
 function deletePerm(id) {
     if (!confirm('确定删除该权限？')) return;
-    api('/api/permission/' + id, 'DELETE').then(function(res) {
+    api('api/permission/' + id, 'DELETE').then(function(res) {
         if (res.code === 200) loadPerms();
         else alert(res.msg);
     });

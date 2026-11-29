@@ -141,7 +141,7 @@
     loadRoute();
 
     // 异步加载用户菜单权限，提取 permPath 列表做匹配（只在外壳加载时调用一次）
-    fetch('/api/permission/menus', {
+    fetch('api/permission/menus', {
         headers: { 'Authorization': 'Bearer ' + token }
     }).then(function(r) { return r.json(); }).then(function(res) {
         if (res.code === 200 && res.data) {
@@ -166,7 +166,7 @@
 
     // 登出
     sidebar.querySelector('.logout-btn').addEventListener('click', function() {
-        fetch('/api/auth/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token } }).catch(function(){});
+        fetch('api/auth/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token } }).catch(function(){});
         localStorage.removeItem('token');
         localStorage.removeItem('currentUser');
         location.href = 'login.html';
@@ -214,7 +214,7 @@
         if (!newPwd || newPwd.length < 6) { errEl.textContent = '新密码长度不能少于6位'; return; }
         if (newPwd !== confirmPwd) { errEl.textContent = '两次输入的新密码不一致'; return; }
         errEl.textContent = '';
-        fetch('/api/user/changePassword', {
+        fetch('api/user/changePassword', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
             body: JSON.stringify({ oldPassword: oldPwd, newPassword: newPwd, confirmPassword: confirmPwd })

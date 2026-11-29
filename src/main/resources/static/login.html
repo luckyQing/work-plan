@@ -42,7 +42,7 @@ function doLogin() {
     var u = document.getElementById('username').value;
     var p = document.getElementById('password').value;
     if (!u || !p) { document.getElementById('msg').textContent = '请输入用户名和密码'; return; }
-    fetch('/api/auth/login', {
+    fetch('api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: u, password: p })

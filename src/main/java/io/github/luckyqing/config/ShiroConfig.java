@@ -66,6 +66,7 @@ public class ShiroConfig {
         factoryBean.setFilters(filters);
 
         // 过滤链：放行登录接口和静态资源，其余需要 JWT 认证
+        // 路径不含 context-path（Shiro 按应用内路径匹配）
         LinkedHashMap<String, String> filterChain = new LinkedHashMap<>();
         filterChain.put("/api/auth/login", "anon");
         filterChain.put("/api/auth/logout", "anon");

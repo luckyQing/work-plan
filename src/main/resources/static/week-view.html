@@ -248,7 +248,7 @@ function getDictLabel(type, value) {
     return value || '';
 }
 function loadDict(callback) {
-    api('/api/config/all').then(function(res) {
+    api('api/config/all').then(function(res) {
         if (res.code === 200) { dictData = res.data || {}; }
         if (callback) callback();
     });
@@ -270,7 +270,7 @@ function loadFilters() {
     deptSel.innerHTML = '<option value="">全部部门</option>';
     depts.forEach(function(d) { deptSel.innerHTML += '<option value="' + d.configValue + '">' + d.configLabel + '</option>'; });
 
-    api('/api/project/list').then(function(res) {
+    api('api/project/list').then(function(res) {
         if (res.code === 200) {
             var sel = document.getElementById('projectFilter');
             sel.innerHTML = '<option value="">全部项目</option>';
@@ -288,7 +288,7 @@ function loadSchedule() {
     var projectId = document.getElementById('projectFilter').value;
     var onlySelf = document.getElementById('show-self').checked;
     var keyword = document.getElementById('searchInput').value;
-    var url = '/api/schedule/week?startDate=' + weekStart + '&endDate=' + endDateStr;
+    var url = 'api/schedule/week?startDate=' + weekStart + '&endDate=' + endDateStr;
     if (dept) url += '&dept=' + encodeURIComponent(dept);
     if (projectId) url += '&projectId=' + projectId;
     if (onlySelf) url += '&onlySelf=true';
@@ -718,7 +718,7 @@ function editTaskFromPopup() {
     popupTaskId = null;
     hideTaskPopup();
     // 通过 API 获取任务详情，填充到编辑弹窗
-    api('/api/task/' + id).then(function(res) {
+    api('api/task/' + id).then(function(res) {
         if (res.code !== 200 || !res.data) { alert('获取任务详情失败'); return; }
         var t = res.data;
         document.getElementById('taskModalTitle').textContent = '编辑任务';
@@ -730,7 +730,7 @@ function editTaskFromPopup() {
         document.getElementById('taskHours').value = t.totalHours || '';
         document.getElementById('taskDesc').value = t.description || '';
         // 加载下拉数据后设置选中值
-        api('/api/user/list').then(function(r) {
+        api('api/user/list').then(function(r) {
             if (r.code === 200) {
                 var sel = document.getElementById('taskAssignee'); sel.innerHTML = '';
                 r.data.forEach(function(u) {
@@ -738,7 +738,7 @@ function editTaskFromPopup() {
                 });
             }
         });
-        api('/api/demand/active').then(function(r) {
+        api('api/demand/active').then(function(r) {
             if (r.code === 200) {
                 var sel = document.getElementById('taskDemandId');
                 sel.innerHTML = '<option value="">无（独立任务）</option>';
@@ -758,7 +758,7 @@ function deleteTaskFromPopup() {
     popupTaskId = null;
     hideTaskPopup();
     if (!confirm('确定删除该任务？')) return;
-    api('/api/task/' + id, 'DELETE').then(function(res) {
+    api('api/task/' + id, 'DELETE').then(function(res) {
         if (res.code === 200) { loadSchedule(); }
         else { alert(res.msg || '删除失败'); }
     });
@@ -769,7 +769,7 @@ function viewTaskDetail() {
     var id = popupTaskId;
     popupTaskId = null;
     hideTaskPopup();
-    api('/api/task/' + id).then(function(res) {
+    api('api/task/' + id).then(function(res) {
         if (res.code !== 200 || !res.data) { alert('获取任务详情失败'); return; }
         var t = res.data;
         var html = '';
@@ -797,7 +797,7 @@ function showTaskModal() {
     document.getElementById('taskEnd').value = weekStart;
     document.getElementById('taskHours').value = '';
     document.getElementById('taskDesc').value = '';
-    api('/api/user/list').then(function(res) {
+    api('api/user/list').then(function(res) {
         if (res.code === 200) {
             var sel = document.getElementById('taskAssignee'); sel.innerHTML = '';
             res.data.forEach(function(u) {
@@ -805,7 +805,7 @@ function showTaskModal() {
             });
         }
     });
-    api('/api/demand/active').then(function(res) {
+    api('api/demand/active').then(function(res) {
         if (res.code === 200) {
             var sel = document.getElementById('taskDemandId');
             sel.innerHTML = '<option value="">无（独立任务）</option>';
@@ -842,7 +842,7 @@ function saveTask() {
             }
         }
     }
-    api('/api/task', id ? 'PUT' : 'POST', data).then(function(res) {
+    api('api/task', id ? 'PUT' : 'POST', data).then(function(res) {
         if (res.code === 200) { closeModal('taskModal'); loadSchedule(); } else alert(res.msg || '操作失败');
     });
 }
@@ -867,7 +867,7 @@ function saveDemand() {
     if (!data.demandName) { alert('请输入需求名称'); return; }
     if (!data.demandType) { alert('请选择需求类型'); return; }
     if (id) data.id = id;
-    api('/api/demand', id ? 'PUT' : 'POST', data).then(function(res) {
+    api('api/demand', id ? 'PUT' : 'POST', data).then(function(res) {
         if (res.code === 200) { closeModal('demandModal'); loadSchedule(); } else alert(res.msg);
     });
 }

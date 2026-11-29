@@ -159,7 +159,7 @@ function fmtDate(d) {
 var today = fmtDate(new Date());
 
 function loadDashboard() {
-    api('/api/worklog/dashboard').then(function(res) {
+    api('api/worklog/dashboard').then(function(res) {
         if (res.code !== 200) return;
         var tasks = res.data || [];
         var grid = document.getElementById('taskGrid');
@@ -202,7 +202,7 @@ function loadDashboard() {
 }
 
 function loadTodayLogs() {
-    api('/api/worklog/today').then(function(res) {
+    api('api/worklog/today').then(function(res) {
         if (res.code !== 200) return;
         var logs = res.data || [];
         var tbody = document.getElementById('logTableBody');
@@ -236,7 +236,7 @@ function submitLog() {
     var hours = document.getElementById('logHours').value;
     if (!taskId) { alert('请选择任务'); return; }
     if (!hours || parseFloat(hours) <= 0) { alert('请输入有效工时'); return; }
-    api('/api/worklog', 'POST', {
+    api('api/worklog', 'POST', {
         taskId: taskId,
         logDate: document.getElementById('logDate').value,
         hours: parseFloat(hours),
@@ -248,7 +248,7 @@ function submitLog() {
 }
 function deleteLog(id) {
     if (!confirm('确定删除该工时记录？')) return;
-    api('/api/worklog/' + id, 'DELETE').then(function(res) {
+    api('api/worklog/' + id, 'DELETE').then(function(res) {
         if (res.code === 200) { loadDashboard(); loadTodayLogs(); }
         else { alert(res.msg); }
     });
@@ -256,7 +256,7 @@ function deleteLog(id) {
 
 function completeTask(taskId) {
     if (!confirm('确定将此任务标记为已完成？')) return;
-    api('/api/task/' + taskId + '/complete', 'PUT').then(function(res) {
+    api('api/task/' + taskId + '/complete', 'PUT').then(function(res) {
         if (res.code === 200) { loadDashboard(); }
         else { alert(res.msg || '操作失败'); }
     });

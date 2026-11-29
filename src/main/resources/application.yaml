@@ -1,5 +1,9 @@
 server:
   port: 8080
+  servlet:
+    # 应用访问前缀：页面和接口都在该路径下，如 /workplan/index.html、/workplan/api/user
+    # 前端使用相对路径请求接口，修改这里无需改前端
+    context-path: /workplan
   error:
     # 默认错误响应不暴露异常堆栈与内部消息给前端
     include-stacktrace: never

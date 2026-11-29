@@ -103,7 +103,7 @@ function api(url, method, body) {
 function closeModal() { document.getElementById('configModal').classList.remove('active'); }
 
 function loadConfigs() {
-    api('/api/config/all').then(function(res) {
+    api('api/config/all').then(function(res) {
         if (res.code !== 200) return;
         allData = res.data || {};
         renderTabs();
@@ -212,7 +212,7 @@ function saveConfig() {
     };
     if (!data.configLabel || !data.configValue) { alert('请填写显示名称和配置值'); return; }
     if (id) data.id = id;
-    api('/api/config', id ? 'PUT' : 'POST', data).then(function(res) {
+    api('api/config', id ? 'PUT' : 'POST', data).then(function(res) {
         if (res.code === 200) { closeModal(); loadConfigs(); }
         else alert(res.msg);
     });
@@ -220,7 +220,7 @@ function saveConfig() {
 
 function deleteConfig(id) {
     if (!confirm('确定删除该配置项？')) return;
-    api('/api/config/' + id, 'DELETE').then(function(res) {
+    api('api/config/' + id, 'DELETE').then(function(res) {
         if (res.code === 200) loadConfigs();
         else alert(res.msg);
     });
@@ -238,8 +238,8 @@ function moveSort(id, direction) {
     // 交换两个配置项的 sortOrder
     var a = items[idx], b = items[swapIdx];
     var tmpSort = a.sortOrder;
-    api('/api/config', 'PUT', { id: a.id, configType: a.configType, configLabel: a.configLabel, configValue: a.configValue, sortOrder: b.sortOrder, status: a.status }).then(function() {
-        return api('/api/config', 'PUT', { id: b.id, configType: b.configType, configLabel: b.configLabel, configValue: b.configValue, sortOrder: tmpSort, status: b.status });
+    api('api/config', 'PUT', { id: a.id, configType: a.configType, configLabel: a.configLabel, configValue: a.configValue, sortOrder: b.sortOrder, status: a.status }).then(function() {
+        return api('api/config', 'PUT', { id: b.id, configType: b.configType, configLabel: b.configLabel, configValue: b.configValue, sortOrder: tmpSort, status: b.status });
     }).then(function() { loadConfigs(); });
 }
 

@@ -1,6 +1,8 @@
 package io.github.luckyqing.controller;
 
+import io.github.luckyqing.common.PageResult;
 import io.github.luckyqing.common.R;
+import io.github.luckyqing.vo.config.ConfigPageReqVO;
 import io.github.luckyqing.vo.config.ConfigRespVO;
 import io.github.luckyqing.vo.config.ConfigSaveReqVO;
 import io.github.luckyqing.resposity.DictResposity;
@@ -43,11 +45,12 @@ public class SysConfigController {
     }
 
     /**
-     * 查询所有配置项（平铺列表，管理页面用）
+     * 分页查询配置项（字典配置管理页用）
+     * 可按类别筛选、按显示名称或配置值模糊查询；pageSize 默认 20、最大 500
      */
-    @GetMapping("/flatList")
-    public R<List<ConfigRespVO>> flatList() {
-        return R.ok(configService.listAll());
+    @GetMapping("/page")
+    public R<PageResult<ConfigRespVO>> page(@Valid ConfigPageReqVO reqVO) {
+        return R.ok(configService.pageConfigs(reqVO));
     }
 
     /**

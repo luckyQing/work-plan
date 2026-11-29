@@ -1,7 +1,10 @@
 package io.github.luckyqing.resposity;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import io.github.luckyqing.common.PageResult;
 import io.github.luckyqing.common.R;
 import io.github.luckyqing.convert.EntityConvert;
 import io.github.luckyqing.entity.DemandEntity;
@@ -10,6 +13,7 @@ import io.github.luckyqing.entity.dataobject.DemandDO;
 import io.github.luckyqing.enums.DemandStatusEnum;
 import io.github.luckyqing.enums.TaskStatusEnum;
 import io.github.luckyqing.mapper.DemandMapper;
+import io.github.luckyqing.vo.demand.DemandPageReqVO;
 import io.github.luckyqing.vo.demand.DemandRespVO;
 import io.github.luckyqing.vo.demand.DemandSaveReqVO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,12 +35,17 @@ import java.util.stream.Collectors;
 public class DemandResposity extends ServiceImpl<DemandMapper, DemandEntity> {
 
     /**
-     * 查询所有需求（含项目名称、创建人姓名）
+     * 分页查询需求（含项目名称、创建人姓名），可按需求名称模糊查询；按创建时间倒序
      *
-     * @return 需求RespVO列表
+     * @param reqVO 分页及查询参数
+     * @return 当前页需求及总条数
      */
-    public List<DemandRespVO> listDemandsWithDetail() {
-        return baseMapper.selectAllWithDetail().stream().map(this::toRespVO).collect(Collectors.toList());
+    public PageResult<DemandRespVO> pageDemandsWithDetail(DemandPageReqVO reqVO) {
+        String name = reqVO.getDemandName() == null ? null : reqVO.getDemandName().trim();
+        IPage<DemandDO> page = baseMapper.selectPageWithDetail(
+                new Page<>(reqVO.getPageNum(), reqVO.getPageSize()), name);
+        List<DemandRespVO> list = page.getRecords().stream().map(this::toRespVO).collect(Collectors.toList());
+        return PageResult.of(page, list);
     }
 
     /**

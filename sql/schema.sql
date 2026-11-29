@@ -98,7 +98,7 @@ INSERT INTO `t_permission` (`id`, `perm_code`, `perm_name`, `perm_type`, `perm_p
     (7, 'api:user:add', '新增用户', 'api', '/api/user', 0, 2, 1, NULL, '2026-04-06 18:17:22', NULL, '2026-04-06 18:17:22', 0),
     (8, 'api:user:edit', '编辑用户', 'api', '/api/user', 0, 3, 1, NULL, '2026-04-06 18:17:22', NULL, '2026-04-06 18:17:22', 0),
     (9, 'api:user:delete', '删除用户', 'api', '/api/user/**', 0, 4, 1, NULL, '2026-04-06 18:17:22', NULL, '2026-04-06 18:17:22', 0),
-    (10, 'api:demand:list', '查询需求列表', 'api', '/api/demand/list', 0, 5, 1, NULL, '2026-04-06 18:17:22', NULL, '2026-04-06 18:17:22', 0),
+    (10, 'api:demand:page', '分页查询需求', 'api', '/api/demand/page', 0, 5, 1, NULL, '2026-04-06 18:17:22', NULL, '2026-04-06 18:17:22', 0),
     (11, 'api:demand:add', '新增需求', 'api', '/api/demand', 0, 6, 1, NULL, '2026-04-06 18:17:22', NULL, '2026-04-06 18:17:22', 0),
     (12, 'api:demand:edit', '编辑需求', 'api', '/api/demand', 0, 7, 1, NULL, '2026-04-06 18:17:22', NULL, '2026-04-06 18:17:22', 0),
     (13, 'api:demand:delete', '删除需求', 'api', '/api/demand/**', 0, 8, 1, NULL, '2026-04-06 18:17:22', NULL, '2026-04-06 18:17:22', 0),
@@ -110,7 +110,8 @@ INSERT INTO `t_permission` (`id`, `perm_code`, `perm_name`, `perm_type`, `perm_p
     (19, 'api:worklog:manage', '工时录入管理', 'api', '/api/worklog/**', 0, 14, 1, NULL, '2026-04-06 18:17:22', NULL, '2026-04-06 18:17:22', 0),
     (20, 'api:schedule:view', '排期视图', 'api', '/api/schedule/**', 0, 15, 1, NULL, '2026-04-06 18:17:22', NULL, '2026-04-06 18:17:22', 0),
     (21, 'menu:role', '角色管理', 'menu', 'role-manage.html', 0, 999, 1, 1, '2026-04-06 22:51:53', 1, '2026-04-06 22:54:25', 0),
-    (22, 'menu:permission', '权限管理', 'menu', 'permission-manage.html', 0, 1000, 1, 1, '2026-04-06 22:52:26', 1, '2026-04-06 22:54:36', 0);
+    (22, 'menu:permission', '权限管理', 'menu', 'permission-manage.html', 0, 1000, 1, 1, '2026-04-06 22:52:26', 1, '2026-04-06 22:54:36', 0),
+    (2127031937569718273, 'api:user:page', '分页查询用户', 'api', '/api/user/page', 0, 1, 1, 1, '2026-11-29 00:00:00', 1, '2026-11-29 00:00:00', 0);
 
 -- 表 work_plan.t_project 结构
 CREATE TABLE IF NOT EXISTS `t_project` (
@@ -262,7 +263,8 @@ INSERT INTO `t_role_permission` (`id`, `role_id`, `permission_id`, `create_time`
    (126, 2, 16, '2026-04-06 22:56:00', 1, 1, '2026-04-06 22:56:00', 0),
    (127, 2, 17, '2026-04-06 22:56:00', 1, 1, '2026-04-06 22:56:00', 0),
    (128, 2, 19, '2026-04-06 22:56:00', 1, 1, '2026-04-06 22:56:00', 0),
-   (129, 2, 20, '2026-04-06 22:56:00', 1, 1, '2026-04-06 22:56:00', 0);
+   (129, 2, 20, '2026-04-06 22:56:00', 1, 1, '2026-04-06 22:56:00', 0),
+   (130, 1, 2127031937569718273, '2026-11-29 00:00:00', 1, 1, '2026-11-29 00:00:00', 0);
 
 -- 表 work_plan.t_task 结构
 CREATE TABLE IF NOT EXISTS `t_task` (
@@ -377,7 +379,7 @@ DELIMITER $$
 
 CREATE PROCEDURE create_work_log_sharding_tables()
 BEGIN
-    DECLARE start_date DATE DEFAULT '2026-01-01';
+    DECLARE start_date DATE DEFAULT '2026-12-01';
     DECLARE end_date   DATE DEFAULT '2027-12-31';
     DECLARE cur_date   DATE;
     DECLARE table_name VARCHAR(64);

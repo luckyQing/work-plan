@@ -1,5 +1,6 @@
 package io.github.luckyqing.controller;
 
+import io.github.luckyqing.common.PageResult;
 import io.github.luckyqing.common.R;
 import io.github.luckyqing.common.RoleConstants;
 import io.github.luckyqing.entity.PermissionEntity;
@@ -44,11 +45,18 @@ public class PermissionController {
         return R.ok(vos);
     }
 
-    /** 查询所有权限（管理员用） */
+    /** 查询所有权限（管理员用，角色管理页的权限树需要全量） */
     @GetMapping("/list")
     @RequiresRoles(RoleConstants.ADMIN)
     public R<List<PermissionRespVO>> listAll() {
         return R.ok(permissionService.listAllPermissions());
+    }
+
+    /** 分页查询权限（管理员用，权限管理页），可按权限名称模糊查询 */
+    @GetMapping("/page")
+    @RequiresRoles(RoleConstants.ADMIN)
+    public R<PageResult<PermissionRespVO>> page(@Valid PermissionPageReqVO reqVO) {
+        return R.ok(permissionService.pagePermissions(reqVO));
     }
 
     /** 查询所有角色 */

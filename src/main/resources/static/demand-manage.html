@@ -152,21 +152,24 @@ if (!token) { location.href = 'login.html'; }
 
 var dictData = {};
 var allUsers = [];
-var allDemands = []; // 缓存全量数据，用于前端模糊查询
 var PRIORITY_STYLES = { '0': 'priority-low', '1': 'priority-mid', '2': 'priority-high' };
 var STATUS_STYLES = { '0': 'status-0', '1': 'status-1', '2': 'status-2' };
 
-/* 搜索/重置 — 提前定义确保 onclick 可以找到 */
-var demandPager; // 在 loadAndInit 后初始化
+/* 后端分页：翻页时请求对应页 */
+var demandPager = new Pagination({
+    containerId: 'pagination',
+    onPageChange: function(page) { fetchDemandPage(page); }
+});
+var searchName = ''; // 当前生效的查询条件，翻页时沿用
 
 function searchDemands() {
-    var kw = document.getElementById('searchKeyword').value.trim().toLowerCase();
-    if (!kw) { demandPager.reset(); return; }
-    demandPager.filter(kw, 'demandName');
+    searchName = document.getElementById('searchKeyword').value.trim();
+    fetchDemandPage(1);
 }
 function clearSearch() {
     document.getElementById('searchKeyword').value = '';
-    demandPager.reset();
+    searchName = '';
+    fetchDemandPage(1);
 }
 // 多选状态
 var msSelected = { product: [], test: [], dev: [] };
@@ -297,18 +300,26 @@ function loadUsers() {
     });
 }
 
+/** 刷新当前页（新增/编辑/删除/状态变更后调用） */
 function loadDemands() {
-    api('api/demand/list').then(function(res) {
-        if (res.code !== 200) return;
-        allDemands = res.data || [];
-        if (!demandPager) {
-            demandPager = new Pagination({
-                containerId: 'pagination',
-                pageSize: 15,
-                onRender: function(pageData) { renderDemandRows(pageData); }
-            });
+    fetchDemandPage(demandPager.currentPage);
+}
+
+/** 向后端请求第 page 页需求 */
+function fetchDemandPage(page) {
+    var url = 'api/demand/page?pageNum=' + page + '&pageSize=' + demandPager.pageSize;
+    if (searchName) url += '&demandName=' + encodeURIComponent(searchName);
+    api(url).then(function(res) {
+        if (res.code !== 200) { alert(res.msg || '查询失败'); return; }
+        var data = res.data || {};
+        var list = data.list || [];
+        // 删除最后一页的最后一条后该页已空，回到新的最后一页
+        if (list.length === 0 && page > 1 && data.total > 0) {
+            fetchDemandPage(Math.ceil(data.total / demandPager.pageSize));
+            return;
         }
-        demandPager.setData(allDemands);
+        renderDemandRows(list);
+        demandPager.setPageResult(data);
     });
 }
 
@@ -467,7 +478,7 @@ function loadAndInit() {
         fillSelect('formDemandStatus', 'demand_status', '0');
         loadProjects();
         // 先加载用户列表，再加载需求，确保 getNamesByIds 能正确转换
-        loadUsers().then(function() { loadDemands(); });
+        loadUsers().then(function() { fetchDemandPage(1); });
     });
 }
 loadAndInit();

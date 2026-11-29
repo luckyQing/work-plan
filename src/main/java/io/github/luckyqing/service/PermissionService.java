@@ -1,6 +1,8 @@
 package io.github.luckyqing.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import io.github.luckyqing.common.PageResult;
 import io.github.luckyqing.entity.PermissionEntity;
 import io.github.luckyqing.entity.RoleEntity;
 import io.github.luckyqing.entity.RolePermissionEntity;
@@ -11,6 +13,7 @@ import io.github.luckyqing.resposity.PermissionResposity;
 import io.github.luckyqing.resposity.RoleResposity;
 import io.github.luckyqing.resposity.RolePermissionResposity;
 import io.github.luckyqing.resposity.UserRoleResposity;
+import io.github.luckyqing.vo.permission.PermissionPageReqVO;
 import io.github.luckyqing.vo.permission.PermissionRespVO;
 import io.github.luckyqing.vo.permission.PermissionSaveReqVO;
 import io.github.luckyqing.vo.permission.RoleRespVO;
@@ -102,6 +105,20 @@ public class PermissionService {
         return permissionResposity.list(new LambdaQueryWrapper<PermissionEntity>()
                 .orderByAsc(PermissionEntity::getSortOrder))
                 .stream().map(this::toPermVO).collect(Collectors.toList());
+    }
+
+    /** 分页查询权限，可按权限名称模糊查询；按排序号、ID 升序 */
+    public PageResult<PermissionRespVO> pagePermissions(PermissionPageReqVO reqVO) {
+        String name = reqVO.getPermName() == null ? null : reqVO.getPermName().trim();
+        // 逻辑删除条件（deleted = 0）由 MyBatis-Plus @TableLogic 自动追加
+        Page<PermissionEntity> page = permissionResposity.page(
+                new Page<>(reqVO.getPageNum(), reqVO.getPageSize()),
+                new LambdaQueryWrapper<PermissionEntity>()
+                        .like(name != null && !name.isEmpty(), PermissionEntity::getPermName, name)
+                        .orderByAsc(PermissionEntity::getSortOrder)
+                        .orderByAsc(PermissionEntity::getId));
+        List<PermissionRespVO> list = page.getRecords().stream().map(this::toPermVO).collect(Collectors.toList());
+        return PageResult.of(page, list);
     }
 
     /** 查询所有角色 */

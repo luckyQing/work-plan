@@ -1,8 +1,10 @@
 package io.github.luckyqing.controller;
 
+import io.github.luckyqing.common.PageResult;
 import io.github.luckyqing.common.R;
 import io.github.luckyqing.vo.user.ChangePasswordReqVO;
 import io.github.luckyqing.vo.user.UserListReqVO;
+import io.github.luckyqing.vo.user.UserPageReqVO;
 import io.github.luckyqing.vo.user.UserRespVO;
 import io.github.luckyqing.vo.user.UserSaveReqVO;
 import io.github.luckyqing.resposity.UserResposity;
@@ -33,6 +35,18 @@ public class SysUserController {
     @GetMapping("/list")
     public R<List<UserRespVO>> list(UserListReqVO reqVO) {
         return R.ok(userService.listUsers(reqVO));
+    }
+
+    /**
+     * 分页查询用户（人员管理页使用）
+     * 可选按部门筛选；pageNum 从 1 开始，pageSize 默认 10、最大 500
+     *
+     * @param reqVO 分页及查询参数
+     * @return 当前页用户及总条数
+     */
+    @GetMapping("/page")
+    public R<PageResult<UserRespVO>> page(@Valid UserPageReqVO reqVO) {
+        return R.ok(userService.pageUsers(reqVO));
     }
 
     /**

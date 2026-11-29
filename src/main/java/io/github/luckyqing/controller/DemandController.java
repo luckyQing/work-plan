@@ -1,6 +1,8 @@
 package io.github.luckyqing.controller;
 
+import io.github.luckyqing.common.PageResult;
 import io.github.luckyqing.common.R;
+import io.github.luckyqing.vo.demand.DemandPageReqVO;
 import io.github.luckyqing.vo.demand.DemandRespVO;
 import io.github.luckyqing.vo.demand.DemandSaveReqVO;
 import io.github.luckyqing.resposity.DemandResposity;
@@ -22,13 +24,15 @@ public class DemandController {
     private DemandResposity demandService;
 
     /**
-     * 查询需求列表（含项目名称、创建人姓名）
+     * 分页查询需求（含项目名称、创建人姓名），可按需求名称模糊查询
+     * pageNum 从 1 开始，pageSize 默认 10、最大 500
      *
-     * @return 需求列表
+     * @param reqVO 分页及查询参数
+     * @return 当前页需求及总条数
      */
-    @GetMapping("/list")
-    public R<List<DemandRespVO>> list() {
-        return R.ok(demandService.listDemandsWithDetail());
+    @GetMapping("/page")
+    public R<PageResult<DemandRespVO>> page(@Valid DemandPageReqVO reqVO) {
+        return R.ok(demandService.pageDemandsWithDetail(reqVO));
     }
 
     /**

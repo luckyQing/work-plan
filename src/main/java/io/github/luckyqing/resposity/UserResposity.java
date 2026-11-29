@@ -2,11 +2,14 @@ package io.github.luckyqing.resposity;
 
 import cn.hutool.crypto.digest.DigestUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import io.github.luckyqing.common.PageResult;
 import io.github.luckyqing.common.R;
 import io.github.luckyqing.entity.UserEntity;
 import io.github.luckyqing.mapper.UserMapper;
 import io.github.luckyqing.vo.user.UserListReqVO;
+import io.github.luckyqing.vo.user.UserPageReqVO;
 import io.github.luckyqing.vo.user.UserRespVO;
 import io.github.luckyqing.vo.user.UserSaveReqVO;
 import io.github.luckyqing.vo.user.ChangePasswordReqVO;
@@ -32,6 +35,18 @@ public class UserResposity extends ServiceImpl<UserMapper, UserEntity> {
             qw.eq(UserEntity::getDept, reqVO.getDept());
         }
         return list(qw).stream().map(this::toRespVO).collect(Collectors.toList());
+    }
+
+    /**
+     * 分页查询用户，可选按部门筛选；按 ID 升序保证翻页顺序稳定
+     */
+    public PageResult<UserRespVO> pageUsers(UserPageReqVO reqVO) {
+        LambdaQueryWrapper<UserEntity> qw = new LambdaQueryWrapper<UserEntity>()
+                .eq(reqVO.getDept() != null && !reqVO.getDept().isEmpty(), UserEntity::getDept, reqVO.getDept())
+                .orderByAsc(UserEntity::getId);
+        Page<UserEntity> page = page(new Page<>(reqVO.getPageNum(), reqVO.getPageSize()), qw);
+        List<UserRespVO> list = page.getRecords().stream().map(this::toRespVO).collect(Collectors.toList());
+        return PageResult.of(page, list);
     }
 
     public UserRespVO getUserById(Long id) {

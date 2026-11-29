@@ -55,6 +55,7 @@
     </div>
 </div>
 
+<script src="js/pagination.js"></script>
 <script>
 var token = localStorage.getItem('token');
 var currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
@@ -63,10 +64,14 @@ if (!token) { location.href = 'login.html'; }
 var TYPE_LABELS = { menu: '菜单', api: '接口', page: '页面' };
 var TYPE_CLS    = { menu: 'type-menu', api: 'type-api', page: 'type-page' };
 
-var allPerms = [];      // 全量数据
-var filteredPerms = []; // 搜索后的数据
-var pageSize = 15;
-var currentPage = 1;
+var pagePerms = [];  // 当前页数据，编辑时从这里取
+var searchName = ''; // 当前生效的查询条件，翻页时沿用
+
+/* 后端分页：翻页时请求对应页 */
+var permPager = new Pagination({
+    containerId: 'pagination',
+    onPageChange: function(page) { fetchPermPage(page); }
+});
 
 function api(url, method, body) {
     var opts = { method: method || 'GET', headers: { 'Content-Type': 'application/json' } };
@@ -79,39 +84,42 @@ function api(url, method, body) {
 }
 function closeModal() { document.getElementById('permModal').classList.remove('active'); }
 
+/** 刷新当前页（新增/编辑/删除后调用） */
 function loadPerms() {
-    api('api/permission/list').then(function(res) {
-        if (res.code !== 200) return;
-        allPerms = res.data || [];
-        filteredPerms = allPerms;
-        currentPage = 1;
-        renderPage();
+    fetchPermPage(permPager.currentPage);
+}
+
+/** 向后端请求第 page 页权限 */
+function fetchPermPage(page) {
+    var url = 'api/permission/page?pageNum=' + page + '&pageSize=' + permPager.pageSize;
+    if (searchName) url += '&permName=' + encodeURIComponent(searchName);
+    api(url).then(function(res) {
+        if (res.code !== 200) { alert(res.msg || '查询失败'); return; }
+        var data = res.data || {};
+        var list = data.list || [];
+        // 删除最后一页的最后一条后该页已空，回到新的最后一页
+        if (list.length === 0 && page > 1 && data.total > 0) {
+            fetchPermPage(Math.ceil(data.total / permPager.pageSize));
+            return;
+        }
+        pagePerms = list;
+        renderPermRows(list);
+        permPager.setPageResult(data);
     });
 }
 
 function searchPerms() {
-    var kw = document.getElementById('searchKeyword').value.trim().toLowerCase();
-    if (!kw) { filteredPerms = allPerms; }
-    else { filteredPerms = allPerms.filter(function(p) { return p.permName && p.permName.toLowerCase().indexOf(kw) >= 0; }); }
-    currentPage = 1;
-    renderPage();
+    searchName = document.getElementById('searchKeyword').value.trim();
+    fetchPermPage(1);
 }
 
 function clearSearch() {
     document.getElementById('searchKeyword').value = '';
-    filteredPerms = allPerms;
-    currentPage = 1;
-    renderPage();
+    searchName = '';
+    fetchPermPage(1);
 }
 
-function renderPage() {
-    var total = filteredPerms.length;
-    var totalPages = Math.max(1, Math.ceil(total / pageSize));
-    if (currentPage > totalPages) currentPage = totalPages;
-    var start = (currentPage - 1) * pageSize;
-    var pageData = filteredPerms.slice(start, start + pageSize);
-
-    // 渲染表格
+function renderPermRows(pageData) {
     var tbody = document.getElementById('permTableBody');
     tbody.innerHTML = '';
     if (pageData.length === 0) {
@@ -132,28 +140,6 @@ function renderPage() {
                 '</td></tr>';
         });
     }
-
-    // 渲染分页
-    var pag = document.getElementById('pagination');
-    var html = '';
-    html += '<span class="page-info">共 ' + total + ' 条</span>';
-    html += '<span class="page-btn' + (currentPage <= 1 ? ' disabled' : '') + '" onclick="goPage(' + (currentPage - 1) + ')">‹</span>';
-    // 页码按钮（最多显示7个）
-    var startP = Math.max(1, currentPage - 3);
-    var endP = Math.min(totalPages, startP + 6);
-    if (endP - startP < 6) startP = Math.max(1, endP - 6);
-    for (var i = startP; i <= endP; i++) {
-        html += '<span class="page-btn' + (i === currentPage ? ' active' : '') + '" onclick="goPage(' + i + ')">' + i + '</span>';
-    }
-    html += '<span class="page-btn' + (currentPage >= totalPages ? ' disabled' : '') + '" onclick="goPage(' + (currentPage + 1) + ')">›</span>';
-    pag.innerHTML = html;
-}
-
-function goPage(page) {
-    var totalPages = Math.max(1, Math.ceil(filteredPerms.length / pageSize));
-    if (page < 1 || page > totalPages) return;
-    currentPage = page;
-    renderPage();
 }
 
 /* 新增/编辑 */
@@ -170,7 +156,7 @@ function showAddPermModal() {
 }
 
 function showEditPermModal(id) {
-    var perm = allPerms.find(function(p) { return p.id === id; });
+    var perm = pagePerms.find(function(p) { return String(p.id) === String(id); });
     if (!perm) return;
     document.getElementById('permModalTitle').textContent = '编辑权限';
     document.getElementById('permId').value = perm.id;
@@ -209,7 +195,7 @@ function deletePerm(id) {
     });
 }
 
-loadPerms();
+fetchPermPage(1);
 </script>
 </body>
 </html>

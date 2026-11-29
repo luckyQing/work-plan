@@ -63,6 +63,13 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(Exception.class)
     public R<Void> handleException(Exception e, HttpServletRequest request) {
+        // 唯一键冲突（各业务未单独处理时）给出可读提示，具体冲突的键只写日志，不返回给前端。
+        // 经 ShardingSphere 数据源时异常类型不固定，所以按异常链上的 MySQL 错误码判断
+        if (DbExceptions.isDuplicateKey(e)) {
+            log.warn("唯一键冲突 {} 参数={} 请求体={} 原因={}", reqLine(request), params(request), body(request),
+                    DbExceptions.rootMessage(e));
+            return R.fail("数据已存在，请检查是否重复（已删除的数据也可能占用该值）");
+        }
         log.error("系统异常 {} 参数={} 请求体={}", reqLine(request), params(request), body(request), e);
         return R.fail("系统异常，请稍后重试或联系管理员");
     }

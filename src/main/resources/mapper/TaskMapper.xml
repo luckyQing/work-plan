@@ -30,6 +30,17 @@
         ORDER BY t.start_date
     </select>
 
+    <select id="selectByAssigneesAndDateRange" resultMap="taskWithDetailMap">
+        SELECT t.*, u.real_name AS assignee_name, d.demand_name
+        FROM t_task t
+        LEFT JOIN t_user u ON t.assignee_id = u.id
+        LEFT JOIN t_demand d ON t.demand_id = d.id
+        WHERE t.deleted = 0
+          AND t.assignee_id IN
+          <foreach collection="assigneeIds" item="aid" open="(" separator="," close=")">#{aid}</foreach>
+          AND t.start_date &lt;= #{endDate} AND t.end_date &gt;= #{startDate}
+        ORDER BY t.assignee_id, t.start_date
+    </select>
     <select id="selectByDateRange" resultMap="taskWithDetailMap">
         SELECT t.*, u.real_name AS assignee_name, d.demand_name
         FROM t_task t

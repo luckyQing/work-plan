@@ -2,6 +2,7 @@ package io.github.luckyqing.resposity;
 
 import cn.hutool.crypto.digest.DigestUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import io.github.luckyqing.common.PageResult;
@@ -74,10 +75,13 @@ public class UserResposity extends ServiceImpl<UserMapper, UserEntity> {
         return R.ok();
     }
 
-    /** 按部门查询用户（供排期服务调用） */
-    public List<UserEntity> listByDept(String dept) {
-        return list(new LambdaQueryWrapper<UserEntity>()
-                .eq(dept != null && !dept.isEmpty(), UserEntity::getDept, dept));
+    /**
+     * 分页查询周排期要展示的人员（供排期服务调用），参数含义见 {@link UserMapper#selectSchedulePersons}
+     */
+    public IPage<UserEntity> pageSchedulePersons(long pageNum, long pageSize, Long userId, String dept,
+                                                 String keyword, Long projectId, String startDate, String endDate) {
+        return baseMapper.selectSchedulePersons(new Page<>(pageNum, pageSize),
+                userId, dept, keyword, projectId, startDate, endDate);
     }
 
     /**

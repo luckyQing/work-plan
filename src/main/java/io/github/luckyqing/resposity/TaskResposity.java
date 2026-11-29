@@ -12,6 +12,7 @@ import io.github.luckyqing.vo.task.TaskSaveReqVO;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -68,6 +69,14 @@ public class TaskResposity extends ServiceImpl<TaskMapper, TaskEntity> {
      */
     public List<TaskDO> getByDateRange(String startDate, String endDate) {
         return baseMapper.selectByDateRange(startDate, endDate);
+    }
+
+    /** 查询多个负责人在日期范围内的任务；负责人列表为空时返回空列表 */
+    public List<TaskDO> getByAssigneesAndDateRange(List<Long> assigneeIds, String startDate, String endDate) {
+        if (assigneeIds == null || assigneeIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return baseMapper.selectByAssigneesAndDateRange(assigneeIds, startDate, endDate);
     }
 
     /**

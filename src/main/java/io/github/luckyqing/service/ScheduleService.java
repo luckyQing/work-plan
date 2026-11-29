@@ -1,6 +1,8 @@
 package io.github.luckyqing.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import io.github.luckyqing.common.PageResult;
 import io.github.luckyqing.entity.DemandEntity;
 import io.github.luckyqing.entity.ProjectEntity;
 import io.github.luckyqing.entity.UserEntity;
@@ -41,19 +43,34 @@ public class ScheduleService {
     private ProjectResposity projectService;
 
     /**
-     * 获取周排期视图数据
-     * 按人员维度组装任务，需求下的任务作为子任务展示，独立任务单独展示
+     * 分页获取周排期视图数据（按人员分页）
+     * 人员在数据库中分页（部门、只看自己、关键词在 SQL 中筛选），任务只查询当前页人员的；
+     * 需求下的任务作为子任务展示，独立任务单独展示
      *
-     * @param reqVO      查询参数（日期范围、部门、项目、关键词等）
+     * @param reqVO      查询参数（日期范围、部门、项目、关键词、分页等）
      * @param selfUserId 当前登录用户ID（用于"只看自己"筛选）
-     * @return 人员排期RespVO列表
+     * @return 当前页人员排期及总人数
      */
-    public List<SchedulePersonRespVO> getWeekSchedule(ScheduleReqVO reqVO, Long selfUserId) {
-        // 1. 确定人员范围
-        List<UserEntity> users = resolveUsers(reqVO, selfUserId);
+    public PageResult<SchedulePersonRespVO> pageWeekSchedule(ScheduleReqVO reqVO, Long selfUserId) {
+        String keyword = reqVO.getKeyword() == null ? null : reqVO.getKeyword().trim();
+        if (keyword != null && keyword.isEmpty()) {
+            keyword = null;
+        }
+        // "只看自己"优先于部门筛选
+        Long onlyUserId = reqVO.isOnlySelf() ? selfUserId : null;
 
-        // 2. 查询日期范围内的所有任务
-        List<TaskDO> allTasks = taskService.getByDateRange(reqVO.getStartDate(), reqVO.getEndDate());
+        // 1. 分页查询当前页人员（有关键词时只保留有匹配任务的人员）
+        IPage<UserEntity> page = userService.pageSchedulePersons(reqVO.getPageNum(), reqVO.getPageSize(),
+                onlyUserId, reqVO.getDept(), keyword, reqVO.getProjectId(),
+                reqVO.getStartDate(), reqVO.getEndDate());
+        List<UserEntity> users = page.getRecords();
+        if (users.isEmpty()) {
+            return PageResult.of(page, Collections.emptyList());
+        }
+
+        // 2. 只查询当前页人员在日期范围内的任务
+        List<Long> userIds = users.stream().map(UserEntity::getId).collect(Collectors.toList());
+        List<TaskDO> pageTasks = taskService.getByAssigneesAndDateRange(userIds, reqVO.getStartDate(), reqVO.getEndDate());
 
         // 3. 如果有项目筛选，获取该项目下的需求ID集合
         Set<Long> demandIdsInProject = resolveDemandIdsByProject(reqVO.getProjectId());
@@ -61,31 +78,10 @@ public class ScheduleService {
         // 4. 按人员组装排期数据
         List<SchedulePersonRespVO> result = new ArrayList<>();
         for (UserEntity user : users) {
-            List<TaskDO> userTasks = filterUserTasks(allTasks, user, demandIdsInProject, reqVO.getKeyword());
-
-            // 有关键词筛选时，跳过无任务的人员
-            if (userTasks.isEmpty() && reqVO.getKeyword() != null && !reqVO.getKeyword().isEmpty()) {
-                continue;
-            }
-
-            SchedulePersonRespVO personVO = buildPersonRespVO(user, userTasks, reqVO);
-            result.add(personVO);
+            List<TaskDO> userTasks = filterUserTasks(pageTasks, user, demandIdsInProject, keyword);
+            result.add(buildPersonRespVO(user, userTasks, reqVO));
         }
-        return result;
-    }
-
-    /**
-     * 根据查询条件确定人员范围
-     */
-    private List<UserEntity> resolveUsers(ScheduleReqVO reqVO, Long selfUserId) {
-        if (reqVO.isOnlySelf() && selfUserId != null) {
-            UserEntity self = userService.getById(selfUserId);
-            return self != null ? Collections.singletonList(self) : Collections.emptyList();
-        } else if (reqVO.getDept() != null && !reqVO.getDept().isEmpty()) {
-            return userService.listByDept(reqVO.getDept());
-        } else {
-            return userService.list();
-        }
+        return PageResult.of(page, result);
     }
 
     /**
@@ -117,11 +113,17 @@ public class ScheduleService {
                 })
                 .filter(t -> {
                     if (keyword != null && !keyword.isEmpty()) {
-                        return t.getTaskName().contains(keyword) || user.getRealName().contains(keyword);
+                        // 不区分大小写，与人员分页 SQL 的 LIKE（MySQL 默认排序规则）保持一致
+                        String kw = keyword.toLowerCase();
+                        return containsIgnoreCase(t.getTaskName(), kw) || containsIgnoreCase(user.getRealName(), kw);
                     }
                     return true;
                 })
                 .collect(Collectors.toList());
+    }
+
+    private static boolean containsIgnoreCase(String text, String lowerKeyword) {
+        return text != null && text.toLowerCase().contains(lowerKeyword);
     }
 
     /**

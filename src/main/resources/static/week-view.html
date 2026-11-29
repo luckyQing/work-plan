@@ -110,6 +110,7 @@
         <thead><tr id="headerRow"></tr></thead>
         <tbody id="tableBody"></tbody>
     </table>
+    <div class="pagination" id="pagination"></div>
 </div>
 
 <!-- 任务录入弹窗 -->
@@ -175,6 +176,7 @@
 </div>
 </div><!-- /main-content -->
 
+<script src="js/pagination.js"></script>
 <script>
 var token = localStorage.getItem('token');
 var currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
@@ -281,19 +283,48 @@ function loadFilters() {
         }
     });
 }
-function loadSchedule() {
+/* 后端分页（按人员），默认每页 20 人 */
+var schedulePager = new Pagination({
+    containerId: 'pagination',
+    pageSize: 20,
+    onPageChange: function(page) { fetchSchedulePage(page); }
+});
+
+/**
+ * 加载周排期
+ * @param keepPage 为 true 时停留在当前页（录入/编辑/删除任务后刷新），否则回到第 1 页（切换周、修改筛选条件）
+ */
+function loadSchedule(keepPage) {
+    fetchSchedulePage(keepPage === true ? schedulePager.currentPage : 1);
+}
+
+/** 向后端请求第 page 页人员的排期 */
+function fetchSchedulePage(page) {
     var weekDates = getWeekDates(weekStart);
     var endDateStr = fmtDate(weekDates[6]);
     var dept = document.getElementById('deptFilter').value;
     var projectId = document.getElementById('projectFilter').value;
     var onlySelf = document.getElementById('show-self').checked;
-    var keyword = document.getElementById('searchInput').value;
-    var url = 'api/schedule/week?startDate=' + weekStart + '&endDate=' + endDateStr;
+    var keyword = document.getElementById('searchInput').value.trim();
+    var url = 'api/schedule/week/page?startDate=' + weekStart + '&endDate=' + endDateStr +
+        '&pageNum=' + page + '&pageSize=' + schedulePager.pageSize;
     if (dept) url += '&dept=' + encodeURIComponent(dept);
     if (projectId) url += '&projectId=' + projectId;
     if (onlySelf) url += '&onlySelf=true';
     if (keyword) url += '&keyword=' + encodeURIComponent(keyword);
-    api(url).then(function(res) { if (res.code === 200) { scheduleData = res.data; render(); } });
+    api(url).then(function(res) {
+        if (res.code !== 200) { alert(res.msg || '查询失败'); return; }
+        var data = res.data || {};
+        var list = data.list || [];
+        // 当前页已无数据（如删除后人数变少），回到新的最后一页
+        if (list.length === 0 && page > 1 && Number(data.total) > 0) {
+            fetchSchedulePage(Math.ceil(Number(data.total) / schedulePager.pageSize));
+            return;
+        }
+        scheduleData = list;
+        render();
+        schedulePager.setPageResult(data);
+    });
 }
 function prevWeek() { var d = new Date(weekStart); d.setDate(d.getDate() - 7); weekStart = fmtDate(d); loadSchedule(); }
 function nextWeek() { var d = new Date(weekStart); d.setDate(d.getDate() + 7); weekStart = fmtDate(d); loadSchedule(); }
@@ -759,7 +790,7 @@ function deleteTaskFromPopup() {
     hideTaskPopup();
     if (!confirm('确定删除该任务？')) return;
     api('api/task/' + id, 'DELETE').then(function(res) {
-        if (res.code === 200) { loadSchedule(); }
+        if (res.code === 200) { loadSchedule(true); }
         else { alert(res.msg || '删除失败'); }
     });
 }
@@ -843,7 +874,7 @@ function saveTask() {
         }
     }
     api('api/task', id ? 'PUT' : 'POST', data).then(function(res) {
-        if (res.code === 200) { closeModal('taskModal'); loadSchedule(); } else alert(res.msg || '操作失败');
+        if (res.code === 200) { closeModal('taskModal'); loadSchedule(true); } else alert(res.msg || '操作失败');
     });
 }
 /* 需求弹窗 */
@@ -868,7 +899,7 @@ function saveDemand() {
     if (!data.demandType) { alert('请选择需求类型'); return; }
     if (id) data.id = id;
     api('api/demand', id ? 'PUT' : 'POST', data).then(function(res) {
-        if (res.code === 200) { closeModal('demandModal'); loadSchedule(); } else alert(res.msg);
+        if (res.code === 200) { closeModal('demandModal'); loadSchedule(true); } else alert(res.msg);
     });
 }
 

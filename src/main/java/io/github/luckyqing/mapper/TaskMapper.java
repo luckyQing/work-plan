@@ -30,6 +30,17 @@ public interface TaskMapper extends BaseMapper<TaskEntity> {
                                             @Param("endDate") String endDate);
 
     /**
+     * 根据多个负责人ID和日期范围查询任务（周排期当前页人员用）
+     *
+     * @param assigneeIds 负责人ID列表，不能为空
+     * @param startDate   开始日期 yyyy-MM-dd
+     * @param endDate     结束日期 yyyy-MM-dd
+     * @return 任务列表（含负责人姓名、需求名称）
+     */
+    List<TaskDO> selectByAssigneesAndDateRange(@Param("assigneeIds") List<Long> assigneeIds,
+                                             @Param("startDate") String startDate,
+                                             @Param("endDate") String endDate);
+    /**
      * 根据日期范围查询所有任务
      *
      * @param startDate 开始日期 yyyy-MM-dd

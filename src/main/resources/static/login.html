@@ -33,8 +33,10 @@
     <div class="msg" id="msg"></div>
 </div>
 <script>
+/* 业务页面在 iframe 中登录失效跳到这里时，改为整页打开登录页 */
+if (window.self !== window.top) { window.top.location.href = 'login.html'; }
 /* 如果已登录，直接跳转 */
-if (localStorage.getItem('token')) { location.href = 'week-view.html'; }
+else if (localStorage.getItem('token')) { location.href = 'index.html'; }
 
 function doLogin() {
     var u = document.getElementById('username').value;
@@ -48,7 +50,7 @@ function doLogin() {
         if (res.code === 200) {
             localStorage.setItem('token', res.data.token);
             localStorage.setItem('currentUser', JSON.stringify(res.data));
-            location.href = 'week-view.html';
+            location.href = 'index.html';
         } else {
             document.getElementById('msg').textContent = res.msg;
         }

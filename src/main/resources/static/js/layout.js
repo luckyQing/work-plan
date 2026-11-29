@@ -1,11 +1,29 @@
 /**
  * 公共布局脚本
- * 左侧导航根据用户菜单权限动态渲染
+ *
+ * 架构：index.html 是外壳（左侧导航 + 右侧 iframe），各业务页面在 iframe 中加载。
+ * 点击菜单只切换 iframe 的页面，外壳不刷新，菜单接口只在外壳加载时调用一次。
+ * 当前页面记录在 URL hash 中（index.html#week-view.html），刷新、前进、后退都能保持。
+ *
+ * - 在外壳 index.html 中：渲染侧边栏并负责路由
+ * - 在 iframe 内的业务页面中：什么都不做
+ * - 业务页面被直接打开时：跳转到 index.html#当前页面
  */
 (function() {
+    var currentPage = location.pathname.split('/').pop() || 'index.html';
+
+    // 业务页面运行在外壳 iframe 中，侧边栏由外壳提供
+    if (window.self !== window.top) return;
+
     var currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
     var token = localStorage.getItem('token');
     if (!token) { location.href = 'login.html'; return; }
+
+    // 业务页面被直接打开（书签、旧链接），交给外壳加载
+    if (currentPage !== 'index.html') {
+        location.replace('index.html#' + currentPage);
+        return;
+    }
 
     // 完整菜单定义（前端维护顺序和图标）
     var ALL_MENUS = [
@@ -18,7 +36,7 @@
         { path: 'config-manage.html',    icon: '⚙️', label: '字典配置' }
     ];
 
-    var currentPage = location.pathname.split('/').pop() || 'index.html';
+    var DEFAULT_PAGE = 'week-view.html';
     var collapsed = localStorage.getItem('sidebarCollapsed') === 'true';
     function toggleIcon(c) { return c ? '›' : '‹'; }
 
@@ -37,25 +55,92 @@
         '<div class="toggle-btn" title="收缩/展开导航">' + toggleIcon(collapsed) + '</div>';
     document.body.insertBefore(sidebar, document.body.firstChild);
 
-    function renderMenus(allowedPaths) {
+    // ===== 右侧内容区：iframe =====
+    var mainContent = document.createElement('div');
+    mainContent.className = 'main-content shell-content';
+    var frame = document.createElement('iframe');
+    frame.className = 'content-frame';
+    frame.name = 'contentFrame';
+    mainContent.appendChild(frame);
+    document.body.appendChild(mainContent);
+
+    // 页面标题跟随 iframe 内页面
+    frame.addEventListener('load', function() {
+        try { document.title = frame.contentDocument.title || document.title; } catch (e) { /* 忽略 */ }
+    });
+
+    // 允许在 iframe 中打开的页面：只允许菜单里定义的页面，防止 hash 注入任意地址
+    var allowedPaths = ALL_MENUS.map(function(m) { return m.path; });
+
+    function routeFromHash() {
+        var path;
+        try { path = decodeURIComponent(location.hash.replace(/^#/, '')); } catch (e) { return null; }
+        return allowedPaths.indexOf(path) >= 0 ? path : null;
+    }
+
+    function defaultPath() {
+        if (allowedPaths.indexOf(DEFAULT_PAGE) >= 0) return DEFAULT_PAGE;
+        return allowedPaths[0] || null;
+    }
+
+    function setActive(path) {
+        var items = document.querySelectorAll('#sidebarNavMenu .nav-item');
+        for (var i = 0; i < items.length; i++) {
+            items[i].classList.toggle('active', items[i].getAttribute('data-path') === path);
+        }
+    }
+
+    // 根据 hash 加载右侧页面；hash 无效时回到默认页
+    function loadRoute() {
+        var path = routeFromHash();
+        if (!path) {
+            var fallback = defaultPath();
+            if (!fallback) { frame.removeAttribute('src'); return; }
+            location.replace('#' + fallback);   // 不产生历史记录，触发 hashchange 后再加载
+            return;
+        }
+        if (frame.getAttribute('src') !== path) frame.setAttribute('src', path);
+        setActive(path);
+    }
+
+    window.addEventListener('hashchange', loadRoute);
+
+    function renderMenus(paths) {
         var navMenu = document.getElementById('sidebarNavMenu');
         // 根据后端返回的菜单路径过滤，只显示有权限的菜单
         var visibleMenus = ALL_MENUS.filter(function(m) {
-            return allowedPaths.indexOf(m.path) >= 0;
+            return paths.indexOf(m.path) >= 0;
         });
+        allowedPaths = visibleMenus.map(function(m) { return m.path; });
         if (visibleMenus.length === 0) {
             navMenu.innerHTML = '<div style="color:rgba(255,255,255,0.3);font-size:13px;padding:16px;text-align:center;">暂无菜单权限</div>';
+            frame.removeAttribute('src');
             return;
         }
         navMenu.innerHTML = visibleMenus.map(function(m) {
-            var active = currentPage === m.path ? ' active' : '';
-            return '<a class="nav-item' + active + '" href="' + m.path + '">' +
+            return '<a class="nav-item" href="#' + m.path + '" data-path="' + m.path + '">' +
                 '<span class="nav-icon">' + m.icon + '</span>' +
                 '<span class="nav-label">' + m.label + '</span></a>';
         }).join('');
+        // 当前页面无权限时会回到默认页
+        loadRoute();
     }
 
-    // 异步加载用户菜单权限，提取 permPath 列表做匹配
+    // 点击当前已打开的菜单：只重新加载右侧页面
+    document.getElementById('sidebarNavMenu').addEventListener('click', function(e) {
+        var item = e.target.closest('.nav-item');
+        if (!item) return;
+        var path = item.getAttribute('data-path');
+        if (routeFromHash() === path) {
+            e.preventDefault();
+            frame.contentWindow.location.reload();
+        }
+    });
+
+    // 先按 hash 加载右侧页面，不等待菜单接口
+    loadRoute();
+
+    // 异步加载用户菜单权限，提取 permPath 列表做匹配（只在外壳加载时调用一次）
     fetch('/api/permission/menus', {
         headers: { 'Authorization': 'Bearer ' + token }
     }).then(function(r) { return r.json(); }).then(function(res) {

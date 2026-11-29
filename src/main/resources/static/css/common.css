@@ -56,5 +56,6 @@
 .pagination .page-btn.active { color: #fff; background: #1890ff; border-color: #1890ff; }
 .pagination .page-btn.disabled { color: #d9d9d9; cursor: not-allowed; }
 .pagination .page-info { font-size: 13px; color: #999; margin: 0 8px; }
+.pagination .page-btns { display: flex; align-items: center; gap: 6px; }
 .pagination .page-size { height: 32px; padding: 0 8px; margin-left: 8px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; background: #fff; cursor: pointer; }
 .pagination .page-size:hover, .pagination .page-size:focus { border-color: #1890ff; outline: none; }

@@ -177,10 +177,8 @@
 </div><!-- /main-content -->
 
 <script src="js/pagination.js"></script>
+<script src="js/common.js"></script>
 <script>
-var token = localStorage.getItem('token');
-var currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
-if (!token) { location.href = 'login.html'; }
 var weekStart = '';
 var scheduleData = [];
 var allExpanded = false;
@@ -195,15 +193,6 @@ function canEditPersonTask(personUserId) {
     return currentUser.userId == personUserId;
 }
 
-function api(url, method, body) {
-    var opts = { method: method || 'GET', headers: { 'Content-Type': 'application/json' } };
-    if (token) opts.headers['Authorization'] = 'Bearer ' + token;
-    if (body) opts.body = JSON.stringify(body);
-    return fetch(url, opts).then(function(r) { return r.json(); }).then(function(data) {
-        if (data.code === 401) { localStorage.removeItem('token'); localStorage.removeItem('currentUser'); location.href = 'login.html'; throw new Error('未登录'); }
-        return data;
-    });
-}
 function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 function getWeekDates(startStr) {
     var d = new Date(startStr), dates = [];
@@ -233,28 +222,7 @@ function normalizeDate(v) {
     }
     return String(v).substring(0, 10);
 }
-var dictData = {}; // 全局字典缓存
-function fillSelect(selId, type, defaultVal) {
-    var sel = document.getElementById(selId);
-    if (!sel || !dictData[type]) return;
-    sel.innerHTML = '';
-    dictData[type].forEach(function(d) {
-        sel.innerHTML += '<option value="' + d.configValue + '"' + (d.configValue == defaultVal ? ' selected' : '') + '>' + d.configLabel + '</option>';
-    });
-}
-function getDictLabel(type, value) {
-    if (!dictData[type]) return value || '';
-    for (var i = 0; i < dictData[type].length; i++) {
-        if (dictData[type][i].configValue == value) return dictData[type][i].configLabel;
-    }
-    return value || '';
-}
-function loadDict(callback) {
-    api('api/config/all').then(function(res) {
-        if (res.code === 200) { dictData = res.data || {}; }
-        if (callback) callback();
-    });
-}
+// 字典（dictData、loadDict、fillSelect、getDictLabel）见 js/common.js
 function init() {
     weekStart = getMonday();
     loadDict(function() {

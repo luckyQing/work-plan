@@ -58,10 +58,8 @@
 </div><!-- /main-content -->
 
 <script src="js/pagination.js"></script>
+<script src="js/common.js"></script>
 <script>
-var token = localStorage.getItem('token');
-var currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
-if (!token) { location.href = 'login.html'; }
 
 /** 配置类别（顺序即下拉框顺序） */
 var CONFIG_TYPES = [
@@ -89,21 +87,7 @@ var configPager = new Pagination({
     onPageChange: function(page) { fetchConfigPage(page); }
 });
 
-function api(url, method, body) {
-    var opts = { method: method || 'GET', headers: { 'Content-Type': 'application/json' } };
-    if (token) opts.headers['Authorization'] = 'Bearer ' + token;
-    if (body) opts.body = JSON.stringify(body);
-    return fetch(url, opts).then(function(r) { return r.json(); }).then(function(data) {
-        if (data.code === 401) { localStorage.removeItem('token'); localStorage.removeItem('currentUser'); location.href = 'login.html'; throw new Error('未登录'); }
-        return data;
-    });
-}
 function closeModal() { document.getElementById('configModal').classList.remove('active'); }
-function escapeHtml(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-}
 
 function initTypeSelects() {
     var search = '<option value="">全部类别</option>';

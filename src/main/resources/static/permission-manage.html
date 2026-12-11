@@ -56,10 +56,8 @@
 </div>
 
 <script src="js/pagination.js"></script>
+<script src="js/common.js"></script>
 <script>
-var token = localStorage.getItem('token');
-var currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
-if (!token) { location.href = 'login.html'; }
 
 var TYPE_LABELS = { menu: '菜单', api: '接口', page: '页面' };
 var TYPE_CLS    = { menu: 'type-menu', api: 'type-api', page: 'type-page' };
@@ -73,15 +71,6 @@ var permPager = new Pagination({
     onPageChange: function(page) { fetchPermPage(page); }
 });
 
-function api(url, method, body) {
-    var opts = { method: method || 'GET', headers: { 'Content-Type': 'application/json' } };
-    if (token) opts.headers['Authorization'] = 'Bearer ' + token;
-    if (body) opts.body = JSON.stringify(body);
-    return fetch(url, opts).then(function(r) { return r.json(); }).then(function(data) {
-        if (data.code === 401) { localStorage.removeItem('token'); localStorage.removeItem('currentUser'); location.href = 'login.html'; throw new Error('未登录'); }
-        return data;
-    });
-}
 function closeModal() { document.getElementById('permModal').classList.remove('active'); }
 
 /** 刷新当前页（新增/编辑/删除后调用） */

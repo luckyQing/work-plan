@@ -56,20 +56,9 @@
 </div><!-- /main-content -->
 
 <script src="js/pagination.js"></script>
+<script src="js/common.js"></script>
 <script>
-var token = localStorage.getItem('token');
-var currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
-if (!token) { location.href = 'login.html'; }
 
-function api(url, method, body) {
-    var opts = { method: method || 'GET', headers: { 'Content-Type': 'application/json' } };
-    if (token) opts.headers['Authorization'] = 'Bearer ' + token;
-    if (body) opts.body = JSON.stringify(body);
-    return fetch(url, opts).then(function(r) { return r.json(); }).then(function(data) {
-        if (data.code === 401) { localStorage.removeItem('token'); localStorage.removeItem('currentUser'); location.href = 'login.html'; throw new Error('未登录'); }
-        return data;
-    });
-}
 
 function loadDepts() {
     // 从字典加载部门列表
@@ -198,30 +187,14 @@ function deleteUser(id) {
     });
 }
 
-var dictData = {};
 var allRoles = []; // 缓存角色列表，用于显示角色名称
 
 function getRoleName(roleCode) {
     var role = allRoles.find(function(r) { return r.roleCode === roleCode; });
     return role ? role.roleName : (roleCode || '-');
 }
-function fillSelect(selId, type, defaultVal) {
-    var sel = document.getElementById(selId);
-    if (!sel || !dictData[type]) return;
-    sel.innerHTML = '';
-    dictData[type].forEach(function(d) {
-        sel.innerHTML += '<option value="' + d.configValue + '"' + (d.configValue == defaultVal ? ' selected' : '') + '>' + d.configLabel + '</option>';
-    });
-}
-function getDictLabel(type, value) {
-    if (!dictData[type]) return value;
-    for (var i = 0; i < dictData[type].length; i++) {
-        if (dictData[type][i].configValue == value) return dictData[type][i].configLabel;
-    }
-    return value;
-}
-api('api/config/all').then(function(res) {
-    if (res.code === 200) dictData = res.data || {};
+// 字典（dictData、fillSelect、getDictLabel）见 js/common.js
+loadDict(function() {
     // 角色从角色管理接口加载，不再用字典
     api('api/permission/roles').then(function(r) {
         if (r.code === 200) {

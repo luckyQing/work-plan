@@ -316,11 +316,10 @@ CREATE TABLE IF NOT EXISTS `t_user` (
     ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='用户表';
 
 -- work_plan.t_user 的数据：~0 rows (大约)
-INSERT INTO `t_user` (`id`, `username`, `password`, `real_name`, `dept`, `role`, `status`, `create_id`, `update_id`, `create_time`, `update_time`, `deleted`) VALUES
-  (1, 'admin', 'e10adc3949ba59abbe56e057f20f883e', '管理员', '30', 'ADMIN', 1, NULL, 1, '2026-04-06 15:45:54', '2026-04-06 18:52:37', 0),
-  (2, 'zhangsan', 'fcea920f7412b5da7be0cf42b8c93759', '张三', '20', 'USER', 1, NULL, 1, '2026-04-06 15:45:54', '2026-04-06 18:53:20', 0),
-  (3, 'lisi', 'e10adc3949ba59abbe56e057f20f883e', '李四', '20', 'USER', 1, NULL, 1, '2026-04-06 15:45:54', '2026-04-06 18:53:24', 0),
-  (4, 'wangwu', 'e10adc3949ba59abbe56e057f20f883e', '王五', '10', 'USER', 1, NULL, 1, '2026-04-06 15:45:54', '2026-04-06 18:53:27', 0);
+INSERT INTO `work_plan`.`t_user`(`id`, `username`, `password`, `real_name`, `dept`, `role`, `status`, `create_id`, `update_id`, `create_time`, `update_time`, `deleted`) VALUES (1, 'admin', '$2a$10$5D1Pc8eq.QFxjHH8lywPceEZWtHUfgiSClviEhx6Biqcp8S/6DnAi', '管理员', '30', 'ADMIN', 1, NULL, 1, '2026-04-06 15:45:54', '2026-12-11 22:59:08', 0);
+INSERT INTO `work_plan`.`t_user`(`id`, `username`, `password`, `real_name`, `dept`, `role`, `status`, `create_id`, `update_id`, `create_time`, `update_time`, `deleted`) VALUES (2, 'zhangsan', '$2a$10$icBpno61OPzuiLq9Kcg9i.VX2UkGucV6z7QgBiG3OMl7cRlWIjVaS', '张三', '20', 'USER', 1, NULL, 1, '2026-04-06 15:45:54', '2026-12-11 23:00:35', 0);
+INSERT INTO `work_plan`.`t_user`(`id`, `username`, `password`, `real_name`, `dept`, `role`, `status`, `create_id`, `update_id`, `create_time`, `update_time`, `deleted`) VALUES (3, 'lisi', '$2a$10$jC8L2fKuOw.fFUtxzkKG5ev93zZQVMf61gt9qdVpbdd64S.lzsCTy', '李四', '20', 'USER', 1, NULL, 1, '2026-04-06 15:45:54', '2026-12-11 23:00:42', 0);
+INSERT INTO `work_plan`.`t_user`(`id`, `username`, `password`, `real_name`, `dept`, `role`, `status`, `create_id`, `update_id`, `create_time`, `update_time`, `deleted`) VALUES (4, 'wangwu', '$2a$10$AIGe/dqi6w6rqeppjIOQkOLJnuQxssxqw9qQLfYOdvX9MnpVnlaJa', '王五', '10', 'USER', 1, NULL, 1, '2026-04-06 15:45:54', '2026-12-11 23:00:48', 0);
 
 -- 表 work_plan.t_user_role 结构
 CREATE TABLE IF NOT EXISTS `t_user_role` (

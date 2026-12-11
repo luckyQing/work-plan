@@ -1,11 +1,11 @@
 package io.github.luckyqing.resposity;
 
-import cn.hutool.crypto.digest.DigestUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import io.github.luckyqing.common.PageResult;
+import io.github.luckyqing.common.PasswordUtil;
 import io.github.luckyqing.common.R;
 import io.github.luckyqing.entity.UserEntity;
 import io.github.luckyqing.mapper.UserMapper;
@@ -59,7 +59,7 @@ public class UserResposity extends ServiceImpl<UserMapper, UserEntity> {
         UserEntity exist = getOne(new LambdaQueryWrapper<UserEntity>().eq(UserEntity::getUsername, reqVO.getUsername()));
         if (exist != null) return R.fail("用户名已存在");
         UserEntity user = toEntity(reqVO);
-        user.setPassword(DigestUtil.md5Hex(reqVO.getPassword()));
+        user.setPassword(PasswordUtil.encode(reqVO.getPassword()));
         save(user);
         return R.ok();
     }
@@ -67,7 +67,7 @@ public class UserResposity extends ServiceImpl<UserMapper, UserEntity> {
     public R<Void> updateUser(UserSaveReqVO reqVO) {
         UserEntity user = toEntity(reqVO);
         if (reqVO.getPassword() != null && !reqVO.getPassword().isEmpty()) {
-            user.setPassword(DigestUtil.md5Hex(reqVO.getPassword()));
+            user.setPassword(PasswordUtil.encode(reqVO.getPassword()));
         } else {
             user.setPassword(null);
         }
@@ -93,14 +93,26 @@ public class UserResposity extends ServiceImpl<UserMapper, UserEntity> {
         }
         UserEntity user = getById(userId);
         if (user == null) return R.fail("用户不存在");
-        if (!DigestUtil.md5Hex(reqVO.getOldPassword()).equals(user.getPassword())) {
+        if (!PasswordUtil.matches(reqVO.getOldPassword(), user.getPassword())) {
             return R.fail("原密码错误");
         }
         UserEntity update = new UserEntity();
         update.setId(userId);
-        update.setPassword(DigestUtil.md5Hex(reqVO.getNewPassword()));
+        update.setPassword(PasswordUtil.encode(reqVO.getNewPassword()));
         updateById(update);
         return R.ok();
+    }
+
+    /**
+     * 把历史 MD5 密码改存为 BCrypt（登录校验通过后调用）
+     * 条件里带上旧密码值，避免覆盖同一时间被修改的新密码
+     */
+    public void upgradePassword(Long userId, String oldStoredPassword, String rawPassword) {
+        lambdaUpdate()
+                .set(UserEntity::getPassword, PasswordUtil.encode(rawPassword))
+                .eq(UserEntity::getId, userId)
+                .eq(UserEntity::getPassword, oldStoredPassword)
+                .update();
     }
 
     private UserRespVO toRespVO(UserEntity user) {

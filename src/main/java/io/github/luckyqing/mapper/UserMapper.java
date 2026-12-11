@@ -20,6 +20,7 @@ public interface UserMapper extends BaseMapper<UserEntity> {
      * 有关键词时，只返回在日期范围内有匹配任务（任务名或人员姓名包含关键词）的人员
      *
      * @param page      分页参数，由 MyBatis-Plus 分页插件追加 COUNT 和 LIMIT
+     * @param status    只返回该状态的人员（传启用状态）
      * @param userId    只看某个人时传入，否则为 null
      * @param dept      部门，可为空
      * @param keyword   关键词，可为空
@@ -29,6 +30,7 @@ public interface UserMapper extends BaseMapper<UserEntity> {
      * @return 当前页人员（不含密码）
      */
     IPage<UserEntity> selectSchedulePersons(IPage<UserEntity> page,
+                                            @Param("status") Integer status,
                                             @Param("userId") Long userId,
                                             @Param("dept") String dept,
                                             @Param("keyword") String keyword,

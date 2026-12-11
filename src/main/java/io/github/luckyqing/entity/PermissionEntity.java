@@ -16,7 +16,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @TableName("t_permission")
-public class PermissionEntity extends BaseEntity {
+public class PermissionEntity extends UniqueKeyEntity {
 
     /**
      * 权限标识，如 user:list、menu:demand

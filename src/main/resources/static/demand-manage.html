@@ -185,6 +185,8 @@ function toggleDropdown(type) {
     dd.style.width = rect.width + 'px';
     allUsers.forEach(function(u) {
         var sel = msSelected[type].indexOf(String(u.id)) >= 0;
+        // 停用人员不能再选；已经选上的仍然列出，便于取消
+        if (u.status !== 1 && !sel) return;
         var opt = document.createElement('div');
         opt.className = 'ms-option' + (sel ? ' selected' : '');
         opt.innerHTML = '<input type="checkbox"' + (sel ? ' checked' : '') + '> ' + u.realName;
@@ -265,8 +267,9 @@ function loadProjects() {
         document.getElementById('formProject').innerHTML = html;
     });
 }
+/** 加载全部人员（含停用），停用人员只用于显示已选成员的姓名，不出现在下拉框中 */
 function loadUsers() {
-    return api('api/user/list').then(function(res) {
+    return api('api/user/list?includeDisabled=true').then(function(res) {
         if (res.code === 200) allUsers = res.data || [];
     });
 }

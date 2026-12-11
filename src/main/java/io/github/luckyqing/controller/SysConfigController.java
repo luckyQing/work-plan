@@ -8,6 +8,7 @@ import io.github.luckyqing.vo.config.ConfigPageReqVO;
 import io.github.luckyqing.vo.config.ConfigRespVO;
 import io.github.luckyqing.vo.config.ConfigSaveReqVO;
 import io.github.luckyqing.resposity.DictResposity;
+import io.github.luckyqing.service.DataReferenceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import javax.validation.Valid;
@@ -24,6 +25,9 @@ public class SysConfigController {
 
     @Autowired
     private DictResposity configService;
+
+    @Autowired
+    private DataReferenceService dataReferenceService;
 
     /**
      * 按类别查询配置项（按排序号升序）
@@ -66,22 +70,22 @@ public class SysConfigController {
     }
 
     /**
-     * 更新配置项
+     * 更新配置项，被引用时不能修改类别和配置值
      */
     @PutMapping
     @RequiresRoles(RoleConstants.ADMIN)
     public R<Void> update(@Valid @RequestBody ConfigSaveReqVO reqVO) {
-        configService.updateConfig(reqVO);
+        dataReferenceService.updateDict(reqVO);
         return R.ok();
     }
 
     /**
-     * 删除配置项
+     * 删除配置项，被引用时不能删除
      */
     @DeleteMapping("/{id}")
     @RequiresRoles(RoleConstants.ADMIN)
     public R<Void> delete(@PathVariable Long id) {
-        configService.removeById(id);
+        dataReferenceService.deleteDict(id);
         return R.ok();
     }
 }

@@ -16,7 +16,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @TableName("t_user")
-public class UserEntity extends BaseEntity {
+public class UserEntity extends UniqueKeyEntity {
 
     /**
      * 登录账号

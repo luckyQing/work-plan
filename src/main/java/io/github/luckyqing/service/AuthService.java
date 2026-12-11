@@ -1,6 +1,5 @@
 package io.github.luckyqing.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import io.github.luckyqing.common.JwtUtil;
 import io.github.luckyqing.common.PasswordUtil;
 import io.github.luckyqing.common.R;
@@ -51,8 +50,7 @@ public class AuthService {
             return R.fail("密码错误次数过多，请 " + LOCK_MINUTES + " 分钟后再试");
         }
 
-        UserEntity user = userResposity.getOne(
-                new LambdaQueryWrapper<UserEntity>().eq(UserEntity::getUsername, reqVO.getUsername()));
+        UserEntity user = userResposity.getByUsername(reqVO.getUsername());
         if (user == null) {
             return R.fail("用户不存在");
         }

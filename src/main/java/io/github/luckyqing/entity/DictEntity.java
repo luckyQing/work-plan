@@ -16,7 +16,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @TableName("t_dict")
-public class DictEntity extends BaseEntity {
+public class DictEntity extends UniqueKeyEntity {
 
     /**
      * 配置类别

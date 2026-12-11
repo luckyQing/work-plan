@@ -1,5 +1,6 @@
 package io.github.luckyqing.resposity;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import io.github.luckyqing.convert.EntityConvert;
 import io.github.luckyqing.entity.TaskEntity;
@@ -103,6 +104,21 @@ public class TaskResposity extends ServiceImpl<TaskMapper, TaskEntity> {
     public void updateTask(TaskSaveReqVO reqVO) {
         TaskEntity task = toEntity(reqVO);
         updateById(task);
+    }
+
+    /** 统计某个需求下未删除的任务数 */
+    public long countByDemandId(Long demandId) {
+        return count(new LambdaQueryWrapper<TaskEntity>().eq(TaskEntity::getDemandId, demandId));
+    }
+
+    /** 统计某人作为负责人的未删除任务数 */
+    public long countByAssigneeId(Long assigneeId) {
+        return count(new LambdaQueryWrapper<TaskEntity>().eq(TaskEntity::getAssigneeId, assigneeId));
+    }
+
+    /** 统计使用某个任务类型的未删除任务数 */
+    public long countByTaskType(String taskType) {
+        return count(new LambdaQueryWrapper<TaskEntity>().eq(TaskEntity::getTaskType, taskType));
     }
 
     /**

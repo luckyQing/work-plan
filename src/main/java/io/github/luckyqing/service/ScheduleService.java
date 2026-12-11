@@ -1,6 +1,5 @@
 package io.github.luckyqing.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.github.luckyqing.common.PageResult;
 import io.github.luckyqing.entity.DemandEntity;
@@ -93,9 +92,7 @@ public class ScheduleService {
         if (projectId == null) {
             return null;
         }
-        List<DemandEntity> demands = demandService.list(
-                new LambdaQueryWrapper<DemandEntity>().eq(DemandEntity::getProjectId, projectId));
-        return demands.stream().map(DemandEntity::getId).collect(Collectors.toSet());
+        return demandService.listIdsByProjectId(projectId);
     }
 
     /**

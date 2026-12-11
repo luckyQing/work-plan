@@ -104,8 +104,8 @@ public class DictResposity extends ServiceImpl<DictMapper, DictEntity> {
     }
 
     /**
-     * 唯一键 uk_config_type_config_value 不含 deleted 字段，已逻辑删除的配置项仍占用配置值，
-     * 上面的检查查不到这种情况（并发提交也可能绕过检查），由数据库唯一键兜底，这里转成可读的提示；
+     * 两个请求同时提交同一个配置值时，上面的检查可能都通过，由数据库唯一键
+     * uk_config_type_config_value(config_type, config_value, deleted) 兜底，这里转成可读的提示；
      * 不是唯一键冲突的异常原样抛出，交给全局异常处理
      */
     private RuntimeException translateDuplicate(String configValue, RuntimeException e) {
@@ -113,7 +113,7 @@ public class DictResposity extends ServiceImpl<DictMapper, DictEntity> {
             return e;
         }
         log.warn("字典配置值唯一键冲突 configValue={} 原因={}", configValue, DbExceptions.rootMessage(e));
-        return new IllegalArgumentException("该类别下配置值「" + configValue + "」已被使用（可能是已删除的配置项），请换一个值");
+        return new IllegalArgumentException("该类别下已存在配置值「" + configValue + "」，请换一个值");
     }
 
     private ConfigRespVO toRespVO(DictEntity config) {

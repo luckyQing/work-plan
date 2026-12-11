@@ -16,7 +16,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @TableName("t_role")
-public class RoleEntity extends BaseEntity {
+public class RoleEntity extends UniqueKeyEntity {
 
     /**
      * 角色标识，如 ADMIN/USER

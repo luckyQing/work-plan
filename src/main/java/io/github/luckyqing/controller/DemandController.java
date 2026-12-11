@@ -8,6 +8,7 @@ import io.github.luckyqing.vo.demand.DemandPageReqVO;
 import io.github.luckyqing.vo.demand.DemandRespVO;
 import io.github.luckyqing.vo.demand.DemandSaveReqVO;
 import io.github.luckyqing.resposity.DemandResposity;
+import io.github.luckyqing.service.DataReferenceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import javax.servlet.http.HttpServletRequest;
@@ -24,6 +25,9 @@ public class DemandController {
 
     @Autowired
     private DemandResposity demandService;
+
+    @Autowired
+    private DataReferenceService dataReferenceService;
 
     /**
      * 分页查询需求（含项目名称、创建人姓名），可按需求名称模糊查询
@@ -76,7 +80,7 @@ public class DemandController {
     }
 
     /**
-     * 删除需求（逻辑删除）
+     * 删除需求（逻辑删除），下面还有任务时不能删除
      *
      * @param id 需求ID
      * @return 操作结果
@@ -84,7 +88,7 @@ public class DemandController {
     @DeleteMapping("/{id}")
     @RequiresRoles(RoleConstants.ADMIN)
     public R<Void> delete(@PathVariable Long id) {
-        demandService.removeById(id);
+        dataReferenceService.deleteDemand(id);
         return R.ok();
     }
 

@@ -16,7 +16,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @TableName("t_project")
-public class ProjectEntity extends BaseEntity {
+public class ProjectEntity extends UniqueKeyEntity {
 
     /**
      * 项目名称

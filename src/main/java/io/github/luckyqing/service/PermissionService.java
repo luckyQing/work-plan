@@ -1,7 +1,6 @@
 package io.github.luckyqing.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.github.luckyqing.common.PageResult;
 import io.github.luckyqing.entity.PermissionEntity;
 import io.github.luckyqing.entity.RoleEntity;
@@ -101,22 +100,14 @@ public class PermissionService {
 
     /** 查询所有权限 */
     public List<PermissionRespVO> listAllPermissions() {
-        // 逻辑删除条件（deleted = 0）由 MyBatis-Plus @TableLogic 自动追加
-        return permissionResposity.list(new LambdaQueryWrapper<PermissionEntity>()
-                .orderByAsc(PermissionEntity::getSortOrder))
+        return permissionResposity.listAllOrderBySort()
                 .stream().map(this::toPermVO).collect(Collectors.toList());
     }
 
     /** 分页查询权限，可按权限名称模糊查询；按排序号、ID 升序 */
     public PageResult<PermissionRespVO> pagePermissions(PermissionPageReqVO reqVO) {
         String name = reqVO.getPermName() == null ? null : reqVO.getPermName().trim();
-        // 逻辑删除条件（deleted = 0）由 MyBatis-Plus @TableLogic 自动追加
-        Page<PermissionEntity> page = permissionResposity.page(
-                new Page<>(reqVO.getPageNum(), reqVO.getPageSize()),
-                new LambdaQueryWrapper<PermissionEntity>()
-                        .like(name != null && !name.isEmpty(), PermissionEntity::getPermName, name)
-                        .orderByAsc(PermissionEntity::getSortOrder)
-                        .orderByAsc(PermissionEntity::getId));
+        IPage<PermissionEntity> page = permissionResposity.pageByName(reqVO.getPageNum(), reqVO.getPageSize(), name);
         List<PermissionRespVO> list = page.getRecords().stream().map(this::toPermVO).collect(Collectors.toList());
         return PageResult.of(page, list);
     }
@@ -130,15 +121,12 @@ public class PermissionService {
 
     /** 查询角色拥有的权限ID列表 */
     public List<Long> getRolePermissionIds(Long roleId) {
-        return rolePermissionResposity.list(
-                new LambdaQueryWrapper<RolePermissionEntity>().eq(RolePermissionEntity::getRoleId, roleId))
-                .stream().map(RolePermissionEntity::getPermissionId).collect(Collectors.toList());
+        return rolePermissionResposity.listPermissionIdsByRoleId(roleId);
     }
 
     /** 保存角色权限（先删后插） */
     public void saveRolePermissions(Long roleId, List<Long> permissionIds) {
-        rolePermissionResposity.remove(new LambdaQueryWrapper<RolePermissionEntity>()
-                .eq(RolePermissionEntity::getRoleId, roleId));
+        rolePermissionResposity.removeByRoleId(roleId);
         if (permissionIds != null && !permissionIds.isEmpty()) {
             permissionIds.forEach(pid -> {
                 RolePermissionEntity rp = new RolePermissionEntity();
@@ -148,20 +136,17 @@ public class PermissionService {
             });
         }
         // 清除该角色下所有用户的缓存
-        userRoleResposity.list(new LambdaQueryWrapper<UserRoleEntity>().eq(UserRoleEntity::getRoleId, roleId))
-                .forEach(ur -> clearUserCache(ur.getUserId()));
+        clearRoleUsersCache(roleId);
     }
 
     /** 查询用户角色ID列表 */
     public List<Long> getUserRoleIds(Long userId) {
-        return userRoleResposity.list(
-                new LambdaQueryWrapper<UserRoleEntity>().eq(UserRoleEntity::getUserId, userId))
-                .stream().map(UserRoleEntity::getRoleId).collect(Collectors.toList());
+        return userRoleResposity.listRoleIdsByUserId(userId);
     }
 
     /** 保存用户角色（先删后插） */
     public void saveUserRoles(Long userId, List<Long> roleIds) {
-        userRoleResposity.remove(new LambdaQueryWrapper<UserRoleEntity>().eq(UserRoleEntity::getUserId, userId));
+        userRoleResposity.removeByUserId(userId);
         if (roleIds != null && !roleIds.isEmpty()) {
             roleIds.forEach(rid -> {
                 UserRoleEntity ur = new UserRoleEntity();
@@ -216,15 +201,18 @@ public class PermissionService {
         role.setStatus(reqVO.getStatus());
         roleResposity.updateById(role);
         // 清除该角色下所有用户的缓存
-        userRoleResposity.list(new LambdaQueryWrapper<UserRoleEntity>().eq(UserRoleEntity::getRoleId, reqVO.getId()))
-                .forEach(ur -> clearUserCache(ur.getUserId()));
+        clearRoleUsersCache(reqVO.getId());
     }
 
     /** 删除角色（逻辑删除） */
     public void deleteRole(Long roleId) {
         roleResposity.removeById(roleId);
-        userRoleResposity.list(new LambdaQueryWrapper<UserRoleEntity>().eq(UserRoleEntity::getRoleId, roleId))
-                .forEach(ur -> clearUserCache(ur.getUserId()));
+        clearRoleUsersCache(roleId);
+    }
+
+    /** 清除拥有某个角色的所有用户的权限缓存 */
+    private void clearRoleUsersCache(Long roleId) {
+        userRoleResposity.listUserIdsByRoleId(roleId).forEach(this::clearUserCache);
     }
 
     /** 新增权限 */
@@ -245,8 +233,7 @@ public class PermissionService {
     public void deletePermission(Long permId) {
         permissionResposity.removeById(permId);
         // 同步删除角色-权限关联
-        rolePermissionResposity.remove(new LambdaQueryWrapper<RolePermissionEntity>()
-                .eq(RolePermissionEntity::getPermissionId, permId));
+        rolePermissionResposity.removeByPermissionId(permId);
         redisTemplate.keys("perm:*").forEach(k -> redisTemplate.delete(k));
     }
 

@@ -7,6 +7,7 @@
         SELECT u.id, u.username, u.real_name, u.dept, u.role, u.status
         FROM t_user u
         WHERE u.deleted = 0
+          AND u.status = #{status}
         <if test="userId != null">
             AND u.id = #{userId}
         </if>

@@ -10,6 +10,7 @@ import io.github.luckyqing.vo.user.UserPageReqVO;
 import io.github.luckyqing.vo.user.UserRespVO;
 import io.github.luckyqing.vo.user.UserSaveReqVO;
 import io.github.luckyqing.resposity.UserResposity;
+import io.github.luckyqing.service.DataReferenceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import javax.servlet.http.HttpServletRequest;
@@ -26,6 +27,9 @@ public class SysUserController {
 
     @Autowired
     private UserResposity userService;
+
+    @Autowired
+    private DataReferenceService dataReferenceService;
 
     /**
      * 查询用户列表
@@ -87,7 +91,7 @@ public class SysUserController {
     }
 
     /**
-     * 删除用户（逻辑删除）
+     * 删除用户（逻辑删除），还是任务负责人或需求参与人时不能删除
      *
      * @param id 用户ID
      * @return 操作结果
@@ -95,7 +99,7 @@ public class SysUserController {
     @DeleteMapping("/{id}")
     @RequiresRoles(RoleConstants.ADMIN)
     public R<Void> delete(@PathVariable Long id) {
-        userService.removeById(id);
+        dataReferenceService.deleteUser(id);
         return R.ok();
     }
 

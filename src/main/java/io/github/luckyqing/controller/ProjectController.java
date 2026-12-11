@@ -6,6 +6,7 @@ import org.apache.shiro.authz.annotation.RequiresRoles;
 import io.github.luckyqing.vo.project.ProjectRespVO;
 import io.github.luckyqing.vo.project.ProjectSaveReqVO;
 import io.github.luckyqing.resposity.ProjectResposity;
+import io.github.luckyqing.service.DataReferenceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import javax.validation.Valid;
@@ -21,6 +22,9 @@ public class ProjectController {
 
     @Autowired
     private ProjectResposity projectService;
+
+    @Autowired
+    private DataReferenceService dataReferenceService;
 
     /**
      * 查询所有项目
@@ -59,7 +63,7 @@ public class ProjectController {
     }
 
     /**
-     * 删除项目（逻辑删除）
+     * 删除项目（逻辑删除），下面还有需求时不能删除
      *
      * @param id 项目ID
      * @return 操作结果
@@ -67,7 +71,7 @@ public class ProjectController {
     @DeleteMapping("/{id}")
     @RequiresRoles(RoleConstants.ADMIN)
     public R<Void> delete(@PathVariable Long id) {
-        projectService.removeById(id);
+        dataReferenceService.deleteProject(id);
         return R.ok();
     }
 }

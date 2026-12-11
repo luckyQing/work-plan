@@ -8,6 +8,7 @@ import io.github.luckyqing.common.PageResult;
 import io.github.luckyqing.common.PasswordUtil;
 import io.github.luckyqing.common.R;
 import io.github.luckyqing.entity.UserEntity;
+import io.github.luckyqing.enums.EnableStatusEnum;
 import io.github.luckyqing.mapper.UserMapper;
 import io.github.luckyqing.vo.user.UserListReqVO;
 import io.github.luckyqing.vo.user.UserPageReqVO;
@@ -30,11 +31,14 @@ import java.util.stream.Collectors;
 @Service
 public class UserResposity extends ServiceImpl<UserMapper, UserEntity> {
 
+    /**
+     * 查询用户列表（下拉框用），默认只返回启用的用户；includeDisabled 为 true 时也返回停用的用户
+     */
     public List<UserRespVO> listUsers(UserListReqVO reqVO) {
-        LambdaQueryWrapper<UserEntity> qw = new LambdaQueryWrapper<>();
-        if (reqVO.getDept() != null && !reqVO.getDept().isEmpty()) {
-            qw.eq(UserEntity::getDept, reqVO.getDept());
-        }
+        boolean onlyEnabled = !Boolean.TRUE.equals(reqVO.getIncludeDisabled());
+        LambdaQueryWrapper<UserEntity> qw = new LambdaQueryWrapper<UserEntity>()
+                .eq(reqVO.getDept() != null && !reqVO.getDept().isEmpty(), UserEntity::getDept, reqVO.getDept())
+                .eq(onlyEnabled, UserEntity::getStatus, EnableStatusEnum.ENABLED.getCode());
         return list(qw).stream().map(this::toRespVO).collect(Collectors.toList());
     }
 
@@ -55,8 +59,23 @@ public class UserResposity extends ServiceImpl<UserMapper, UserEntity> {
         return user != null ? toRespVO(user) : null;
     }
 
+    /** 按登录账号查询未删除的用户，不存在时返回 null */
+    public UserEntity getByUsername(String username) {
+        return getOne(new LambdaQueryWrapper<UserEntity>().eq(UserEntity::getUsername, username));
+    }
+
+    /** 统计某个部门下未删除的用户数（含停用） */
+    public long countByDept(String dept) {
+        return count(new LambdaQueryWrapper<UserEntity>().eq(UserEntity::getDept, dept));
+    }
+
+    /** 统计使用某个角色值的未删除用户数（含停用） */
+    public long countByRole(String role) {
+        return count(new LambdaQueryWrapper<UserEntity>().eq(UserEntity::getRole, role));
+    }
+
     public R<Void> addUser(UserSaveReqVO reqVO) {
-        UserEntity exist = getOne(new LambdaQueryWrapper<UserEntity>().eq(UserEntity::getUsername, reqVO.getUsername()));
+        UserEntity exist = getByUsername(reqVO.getUsername());
         if (exist != null) return R.fail("用户名已存在");
         UserEntity user = toEntity(reqVO);
         user.setPassword(PasswordUtil.encode(reqVO.getPassword()));
@@ -76,12 +95,13 @@ public class UserResposity extends ServiceImpl<UserMapper, UserEntity> {
     }
 
     /**
-     * 分页查询周排期要展示的人员（供排期服务调用），参数含义见 {@link UserMapper#selectSchedulePersons}
+     * 分页查询周排期要展示的人员（供排期服务调用），只包含启用的人员；
+     * 参数含义见 {@link UserMapper#selectSchedulePersons}
      */
     public IPage<UserEntity> pageSchedulePersons(long pageNum, long pageSize, Long userId, String dept,
                                                  String keyword, Long projectId, String startDate, String endDate) {
         return baseMapper.selectSchedulePersons(new Page<>(pageNum, pageSize),
-                userId, dept, keyword, projectId, startDate, endDate);
+                EnableStatusEnum.ENABLED.getCode(), userId, dept, keyword, projectId, startDate, endDate);
     }
 
     /**

@@ -44,9 +44,9 @@ CREATE TABLE IF NOT EXISTS `t_dict` (
     `update_id` bigint DEFAULT NULL COMMENT '修改人ID',
     `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
     `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    `deleted` tinyint(1) DEFAULT '0',
+    `deleted` bigint unsigned NOT NULL DEFAULT '0' COMMENT '逻辑删除：0 未删除，已删除时为本行 ID',
     PRIMARY KEY (`id`),
-    UNIQUE KEY `uk_config_type_config_value` (`config_type`,`config_value`)
+    UNIQUE KEY `uk_config_type_config_value` (`config_type`,`config_value`,`deleted`)
     ) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='字典配置表';
 
 -- work_plan.t_dict 的数据：~0 rows (大约)
@@ -82,9 +82,9 @@ CREATE TABLE IF NOT EXISTS `t_permission` (
     `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
     `update_id` bigint unsigned DEFAULT NULL COMMENT '修改人ID',
     `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    `deleted` tinyint unsigned DEFAULT '0',
+    `deleted` bigint unsigned NOT NULL DEFAULT '0' COMMENT '逻辑删除：0 未删除，已删除时为本行 ID',
     PRIMARY KEY (`id`),
-    UNIQUE KEY `uk_perm_code` (`perm_code`)
+    UNIQUE KEY `uk_perm_code` (`perm_code`,`deleted`)
     ) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='权限表';
 
 -- work_plan.t_permission 的数据：~20 rows (大约)
@@ -122,9 +122,9 @@ CREATE TABLE IF NOT EXISTS `t_project` (
     `update_id` bigint unsigned DEFAULT NULL COMMENT '修改人ID',
     `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
     `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    `deleted` tinyint unsigned DEFAULT '0',
+    `deleted` bigint unsigned NOT NULL DEFAULT '0' COMMENT '逻辑删除：0 未删除，已删除时为本行 ID',
     PRIMARY KEY (`id`),
-    UNIQUE KEY `uk_project_name` (`project_name`)
+    UNIQUE KEY `uk_project_name` (`project_name`,`deleted`)
     ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='项目表';
 
 -- work_plan.t_project 的数据：~0 rows (大约)
@@ -144,9 +144,9 @@ CREATE TABLE IF NOT EXISTS `t_role` (
     `create_id` bigint unsigned DEFAULT NULL COMMENT '创建人ID',
     `update_id` bigint unsigned DEFAULT NULL COMMENT '修改人ID',
     `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    `deleted` tinyint unsigned DEFAULT '0',
+    `deleted` bigint unsigned NOT NULL DEFAULT '0' COMMENT '逻辑删除：0 未删除，已删除时为本行 ID',
     PRIMARY KEY (`id`),
-    UNIQUE KEY `uk_role_code` (`role_code`)
+    UNIQUE KEY `uk_role_code` (`role_code`,`deleted`)
     ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='角色表';
 
 -- work_plan.t_role 的数据：~2 rows (大约)
@@ -310,9 +310,9 @@ CREATE TABLE IF NOT EXISTS `t_user` (
     `update_id` bigint unsigned DEFAULT NULL COMMENT '修改人ID',
     `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
     `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    `deleted` tinyint unsigned DEFAULT '0',
+    `deleted` bigint unsigned NOT NULL DEFAULT '0' COMMENT '逻辑删除：0 未删除，已删除时为本行 ID',
     PRIMARY KEY (`id`),
-    UNIQUE KEY `username` (`username`)
+    UNIQUE KEY `uk_username` (`username`,`deleted`)
     ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='用户表';
 
 -- work_plan.t_user 的数据：~0 rows (大约)
@@ -330,9 +330,9 @@ CREATE TABLE IF NOT EXISTS `t_user_role` (
 `create_id` bigint unsigned DEFAULT NULL COMMENT '创建人ID',
 `update_id` bigint unsigned DEFAULT NULL COMMENT '修改人ID',
 `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-`deleted` tinyint unsigned DEFAULT '0',
+`deleted` bigint unsigned NOT NULL DEFAULT '0' COMMENT '逻辑删除：0 未删除，已删除时为本行 ID',
 PRIMARY KEY (`id`),
-UNIQUE KEY `uk_user_role` (`user_id`,`role_id`)
+UNIQUE KEY `uk_user_role` (`user_id`,`role_id`,`deleted`)
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='用户角色关联表';
 
 -- work_plan.t_user_role 的数据

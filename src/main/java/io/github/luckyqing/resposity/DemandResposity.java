@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -33,6 +34,49 @@ import java.util.stream.Collectors;
  */
 @Service
 public class DemandResposity extends ServiceImpl<DemandMapper, DemandEntity> {
+
+    /** 成员字段（逗号分隔用户ID）中包含某个用户，{0} 为用户ID字符串，参数化传入 */
+    private static final String PRODUCT_MEMBER_CONTAINS = "FIND_IN_SET({0}, product_members) > 0";
+    private static final String TEST_MEMBER_CONTAINS = "FIND_IN_SET({0}, test_members) > 0";
+    private static final String DEV_MEMBER_CONTAINS = "FIND_IN_SET({0}, dev_members) > 0";
+
+    /** 查询某个项目下未删除需求的ID集合 */
+    public Set<Long> listIdsByProjectId(Long projectId) {
+        return list(new LambdaQueryWrapper<DemandEntity>()
+                .select(DemandEntity::getId)
+                .eq(DemandEntity::getProjectId, projectId))
+                .stream().map(DemandEntity::getId).collect(Collectors.toSet());
+    }
+
+    /** 统计某个项目下未删除的需求数 */
+    public long countByProjectId(Long projectId) {
+        return count(new LambdaQueryWrapper<DemandEntity>().eq(DemandEntity::getProjectId, projectId));
+    }
+
+    /** 统计某人作为提出人，或产品、测试、研发人员参与的未删除需求数 */
+    public long countByUserInvolved(Long userId) {
+        String id = String.valueOf(userId);
+        return count(new LambdaQueryWrapper<DemandEntity>()
+                .and(w -> w.eq(DemandEntity::getCreatorId, userId)
+                        .or().apply(PRODUCT_MEMBER_CONTAINS, id)
+                        .or().apply(TEST_MEMBER_CONTAINS, id)
+                        .or().apply(DEV_MEMBER_CONTAINS, id)));
+    }
+
+    /** 统计使用某个需求类型的未删除需求数 */
+    public long countByDemandType(String demandType) {
+        return count(new LambdaQueryWrapper<DemandEntity>().eq(DemandEntity::getDemandType, demandType));
+    }
+
+    /** 统计使用某个优先级的未删除需求数 */
+    public long countByPriority(Integer priority) {
+        return count(new LambdaQueryWrapper<DemandEntity>().eq(DemandEntity::getPriority, priority));
+    }
+
+    /** 统计处于某个状态的未删除需求数 */
+    public long countByStatus(Integer status) {
+        return count(new LambdaQueryWrapper<DemandEntity>().eq(DemandEntity::getStatus, status));
+    }
 
     /**
      * 分页查询需求（含项目名称、创建人姓名），可按需求名称模糊查询；按创建时间倒序

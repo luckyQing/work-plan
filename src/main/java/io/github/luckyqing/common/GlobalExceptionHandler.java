@@ -68,7 +68,7 @@ public class GlobalExceptionHandler {
         if (DbExceptions.isDuplicateKey(e)) {
             log.warn("唯一键冲突 {} 参数={} 请求体={} 原因={}", reqLine(request), params(request), body(request),
                     DbExceptions.rootMessage(e));
-            return R.fail("数据已存在，请检查是否重复（已删除的数据也可能占用该值）");
+            return R.fail("数据已存在，请检查是否重复");
         }
         log.error("系统异常 {} 参数={} 请求体={}", reqLine(request), params(request), body(request), e);
         return R.fail("系统异常，请稍后重试或联系管理员");

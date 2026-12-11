@@ -1,5 +1,8 @@
 package io.github.luckyqing.resposity;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import io.github.luckyqing.entity.PermissionEntity;
 import io.github.luckyqing.enums.EnableStatusEnum;
@@ -18,6 +21,24 @@ import java.util.List;
  */
 @Service
 public class PermissionResposity extends ServiceImpl<PermissionMapper, PermissionEntity> {
+
+    /** 查询所有未删除的权限，按排序号升序 */
+    public List<PermissionEntity> listAllOrderBySort() {
+        return list(new LambdaQueryWrapper<PermissionEntity>().orderByAsc(PermissionEntity::getSortOrder));
+    }
+
+    /**
+     * 分页查询未删除的权限，可按权限名称模糊查询；按排序号、ID 升序
+     *
+     * @param permName 权限名称关键词，为空时不筛选
+     */
+    public IPage<PermissionEntity> pageByName(long pageNum, long pageSize, String permName) {
+        return page(new Page<>(pageNum, pageSize),
+                new LambdaQueryWrapper<PermissionEntity>()
+                        .like(permName != null && !permName.isEmpty(), PermissionEntity::getPermName, permName)
+                        .orderByAsc(PermissionEntity::getSortOrder)
+                        .orderByAsc(PermissionEntity::getId));
+    }
 
     /** 查询用户拥有的所有已启用权限（通过角色关联） */
     public List<PermissionEntity> selectByUserId(Long userId) {

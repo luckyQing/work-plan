@@ -16,7 +16,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @TableName("t_user_role")
-public class UserRoleEntity extends BaseEntity {
+public class UserRoleEntity extends UniqueKeyEntity {
 
     /**
      * 用户ID

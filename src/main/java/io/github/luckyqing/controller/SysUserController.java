@@ -2,6 +2,8 @@ package io.github.luckyqing.controller;
 
 import io.github.luckyqing.common.PageResult;
 import io.github.luckyqing.common.R;
+import io.github.luckyqing.common.RoleConstants;
+import org.apache.shiro.authz.annotation.RequiresRoles;
 import io.github.luckyqing.vo.user.ChangePasswordReqVO;
 import io.github.luckyqing.vo.user.UserListReqVO;
 import io.github.luckyqing.vo.user.UserPageReqVO;
@@ -67,6 +69,7 @@ public class SysUserController {
      * @return 操作结果
      */
     @PostMapping
+    @RequiresRoles(RoleConstants.ADMIN)
     public R<Void> add(@Valid @RequestBody UserSaveReqVO reqVO) {
         return userService.addUser(reqVO);
     }
@@ -78,6 +81,7 @@ public class SysUserController {
      * @return 操作结果
      */
     @PutMapping
+    @RequiresRoles(RoleConstants.ADMIN)
     public R<Void> update(@Valid @RequestBody UserSaveReqVO reqVO) {
         return userService.updateUser(reqVO);
     }
@@ -89,6 +93,7 @@ public class SysUserController {
      * @return 操作结果
      */
     @DeleteMapping("/{id}")
+    @RequiresRoles(RoleConstants.ADMIN)
     public R<Void> delete(@PathVariable Long id) {
         userService.removeById(id);
         return R.ok();

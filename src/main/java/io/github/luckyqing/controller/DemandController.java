@@ -2,6 +2,8 @@ package io.github.luckyqing.controller;
 
 import io.github.luckyqing.common.PageResult;
 import io.github.luckyqing.common.R;
+import io.github.luckyqing.common.RoleConstants;
+import org.apache.shiro.authz.annotation.RequiresRoles;
 import io.github.luckyqing.vo.demand.DemandPageReqVO;
 import io.github.luckyqing.vo.demand.DemandRespVO;
 import io.github.luckyqing.vo.demand.DemandSaveReqVO;
@@ -80,6 +82,7 @@ public class DemandController {
      * @return 操作结果
      */
     @DeleteMapping("/{id}")
+    @RequiresRoles(RoleConstants.ADMIN)
     public R<Void> delete(@PathVariable Long id) {
         demandService.removeById(id);
         return R.ok();

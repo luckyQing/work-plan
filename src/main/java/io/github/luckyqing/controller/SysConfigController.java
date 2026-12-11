@@ -2,6 +2,8 @@ package io.github.luckyqing.controller;
 
 import io.github.luckyqing.common.PageResult;
 import io.github.luckyqing.common.R;
+import io.github.luckyqing.common.RoleConstants;
+import org.apache.shiro.authz.annotation.RequiresRoles;
 import io.github.luckyqing.vo.config.ConfigPageReqVO;
 import io.github.luckyqing.vo.config.ConfigRespVO;
 import io.github.luckyqing.vo.config.ConfigSaveReqVO;
@@ -57,6 +59,7 @@ public class SysConfigController {
      * 新增配置项
      */
     @PostMapping
+    @RequiresRoles(RoleConstants.ADMIN)
     public R<Void> add(@Valid @RequestBody ConfigSaveReqVO reqVO) {
         configService.addConfig(reqVO);
         return R.ok();
@@ -66,6 +69,7 @@ public class SysConfigController {
      * 更新配置项
      */
     @PutMapping
+    @RequiresRoles(RoleConstants.ADMIN)
     public R<Void> update(@Valid @RequestBody ConfigSaveReqVO reqVO) {
         configService.updateConfig(reqVO);
         return R.ok();
@@ -75,6 +79,7 @@ public class SysConfigController {
      * 删除配置项
      */
     @DeleteMapping("/{id}")
+    @RequiresRoles(RoleConstants.ADMIN)
     public R<Void> delete(@PathVariable Long id) {
         configService.removeById(id);
         return R.ok();

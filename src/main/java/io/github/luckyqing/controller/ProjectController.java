@@ -1,6 +1,8 @@
 package io.github.luckyqing.controller;
 
 import io.github.luckyqing.common.R;
+import io.github.luckyqing.common.RoleConstants;
+import org.apache.shiro.authz.annotation.RequiresRoles;
 import io.github.luckyqing.vo.project.ProjectRespVO;
 import io.github.luckyqing.vo.project.ProjectSaveReqVO;
 import io.github.luckyqing.resposity.ProjectResposity;
@@ -37,6 +39,7 @@ public class ProjectController {
      * @return 操作结果
      */
     @PostMapping
+    @RequiresRoles(RoleConstants.ADMIN)
     public R<Void> add(@Valid @RequestBody ProjectSaveReqVO reqVO) {
         projectService.addProject(reqVO);
         return R.ok();
@@ -49,6 +52,7 @@ public class ProjectController {
      * @return 操作结果
      */
     @PutMapping
+    @RequiresRoles(RoleConstants.ADMIN)
     public R<Void> update(@Valid @RequestBody ProjectSaveReqVO reqVO) {
         projectService.updateProject(reqVO);
         return R.ok();
@@ -61,6 +65,7 @@ public class ProjectController {
      * @return 操作结果
      */
     @DeleteMapping("/{id}")
+    @RequiresRoles(RoleConstants.ADMIN)
     public R<Void> delete(@PathVariable Long id) {
         projectService.removeById(id);
         return R.ok();

@@ -103,18 +103,6 @@ public class UserResposity extends ServiceImpl<UserMapper, UserEntity> {
         return R.ok();
     }
 
-    /**
-     * 把历史 MD5 密码改存为 BCrypt（登录校验通过后调用）
-     * 条件里带上旧密码值，避免覆盖同一时间被修改的新密码
-     */
-    public void upgradePassword(Long userId, String oldStoredPassword, String rawPassword) {
-        lambdaUpdate()
-                .set(UserEntity::getPassword, PasswordUtil.encode(rawPassword))
-                .eq(UserEntity::getId, userId)
-                .eq(UserEntity::getPassword, oldStoredPassword)
-                .update();
-    }
-
     private UserRespVO toRespVO(UserEntity user) {
         UserRespVO vo = new UserRespVO();
         vo.setId(user.getId());

@@ -9,7 +9,6 @@ import io.github.luckyqing.enums.EnableStatusEnum;
 import io.github.luckyqing.resposity.UserResposity;
 import io.github.luckyqing.vo.auth.LoginReqVO;
 import io.github.luckyqing.vo.auth.LoginRespVO;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
@@ -20,7 +19,6 @@ import java.util.concurrent.TimeUnit;
  * 认证服务
  * 使用 JWT 生成和验证 token
  */
-@Slf4j
 @Service
 public class AuthService {
 
@@ -70,12 +68,6 @@ public class AuthService {
             return R.fail("密码错误，还可尝试 " + left + " 次");
         }
         stringRedisTemplate.delete(failKey);
-
-        // 历史 MD5 密码在校验通过后改存为 BCrypt
-        if (PasswordUtil.isLegacy(user.getPassword())) {
-            userResposity.upgradePassword(user.getId(), user.getPassword(), reqVO.getPassword());
-            log.info("用户 {} 的密码已从 MD5 升级为 BCrypt", user.getId());
-        }
 
         // 生成 JWT token
         String token = JwtUtil.generateToken(user.getId(), user.getUsername(), user.getRole());

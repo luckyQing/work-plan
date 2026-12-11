@@ -3,11 +3,14 @@ package io.github.luckyqing.service;
 import io.github.luckyqing.common.JwtUtil;
 import io.github.luckyqing.common.PasswordUtil;
 import io.github.luckyqing.common.R;
+import io.github.luckyqing.common.UserContext;
 import io.github.luckyqing.entity.UserEntity;
 import io.github.luckyqing.enums.EnableStatusEnum;
+import io.github.luckyqing.enums.YesNoEnum;
 import io.github.luckyqing.resposity.UserResposity;
 import io.github.luckyqing.vo.auth.LoginReqVO;
 import io.github.luckyqing.vo.auth.LoginRespVO;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
@@ -18,6 +21,7 @@ import java.util.concurrent.TimeUnit;
  * 认证服务
  * 使用 JWT 生成和验证 token
  */
+@Slf4j
 @Service
 public class AuthService {
 
@@ -67,15 +71,35 @@ public class AuthService {
         }
         stringRedisTemplate.delete(failKey);
 
-        // 生成 JWT token
-        String token = JwtUtil.generateToken(user.getId(), user.getUsername(), user.getRole());
+        // 首次登录或密码被重置时，token 只能用来修改密码（由 JwtFilter 拦截其他接口）
+        boolean mustChangePassword = YesNoEnum.YES.is(user.getNeedChangePwd());
+        String token = JwtUtil.generateToken(user.getId(), user.getUsername(), user.getRole(), mustChangePassword);
 
         LoginRespVO respVO = new LoginRespVO();
         respVO.setToken(token);
         respVO.setUserId(user.getId());
         respVO.setRealName(user.getRealName());
         respVO.setRole(user.getRole());
+        respVO.setMustChangePassword(mustChangePassword);
         return R.ok(respVO);
+    }
+
+    /**
+     * 管理员重置用户密码：改为随机临时密码，用户下次登录时必须修改；
+     * 同时清除该用户的登录失败计数，被锁定的账号可以马上用临时密码登录
+     *
+     * @return 临时密码明文，只返回这一次
+     * @throws IllegalArgumentException 用户不存在
+     */
+    public String resetPassword(Long userId) {
+        UserEntity user = userResposity.getById(userId);
+        if (user == null) {
+            throw new IllegalArgumentException("用户不存在或已删除");
+        }
+        String tempPassword = userResposity.resetPassword(userId);
+        stringRedisTemplate.delete(KEY_LOGIN_FAIL + user.getUsername());
+        log.info("管理员重置了用户密码 userId={} operatorId={}", userId, UserContext.getUserId());
+        return tempPassword;
     }
 
     /**

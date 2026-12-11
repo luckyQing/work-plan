@@ -54,4 +54,11 @@ public class UserEntity extends UniqueKeyEntity {
     @TableField("status")
     private Integer status;
 
+    /**
+     * 是否需要修改密码: 1是 0否，见 {@link io.github.luckyqing.enums.YesNoEnum}
+     * 管理员新增用户、设置或重置密码后为 1，用户自己改完密码后为 0
+     */
+    @TableField("need_change_pwd")
+    private Integer needChangePwd;
+
 }

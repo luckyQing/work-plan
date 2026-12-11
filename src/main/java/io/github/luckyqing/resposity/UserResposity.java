@@ -9,6 +9,7 @@ import io.github.luckyqing.common.PasswordUtil;
 import io.github.luckyqing.common.R;
 import io.github.luckyqing.entity.UserEntity;
 import io.github.luckyqing.enums.EnableStatusEnum;
+import io.github.luckyqing.enums.YesNoEnum;
 import io.github.luckyqing.mapper.UserMapper;
 import io.github.luckyqing.vo.user.UserListReqVO;
 import io.github.luckyqing.vo.user.UserPageReqVO;
@@ -79,6 +80,8 @@ public class UserResposity extends ServiceImpl<UserMapper, UserEntity> {
         if (exist != null) return R.fail("用户名已存在");
         UserEntity user = toEntity(reqVO);
         user.setPassword(PasswordUtil.encode(reqVO.getPassword()));
+        // 初始密码由管理员设置，用户首次登录时必须修改
+        user.setNeedChangePwd(YesNoEnum.YES.getCode());
         save(user);
         return R.ok();
     }
@@ -87,11 +90,31 @@ public class UserResposity extends ServiceImpl<UserMapper, UserEntity> {
         UserEntity user = toEntity(reqVO);
         if (reqVO.getPassword() != null && !reqVO.getPassword().isEmpty()) {
             user.setPassword(PasswordUtil.encode(reqVO.getPassword()));
+            // 管理员改了密码，等同于重置，用户下次登录时必须修改
+            user.setNeedChangePwd(YesNoEnum.YES.getCode());
         } else {
             user.setPassword(null);
         }
         updateById(user);
         return R.ok();
+    }
+
+    /**
+     * 重置密码为随机临时密码，用户下次登录时必须修改
+     *
+     * @return 临时密码明文（只返回这一次，库里只存 BCrypt）
+     * @throws IllegalArgumentException 用户不存在
+     */
+    public String resetPassword(Long userId) {
+        String tempPassword = PasswordUtil.generateTemporary();
+        UserEntity update = new UserEntity();
+        update.setId(userId);
+        update.setPassword(PasswordUtil.encode(tempPassword));
+        update.setNeedChangePwd(YesNoEnum.YES.getCode());
+        if (!updateById(update)) {
+            throw new IllegalArgumentException("用户不存在或已删除");
+        }
+        return tempPassword;
     }
 
     /**
@@ -116,9 +139,14 @@ public class UserResposity extends ServiceImpl<UserMapper, UserEntity> {
         if (!PasswordUtil.matches(reqVO.getOldPassword(), user.getPassword())) {
             return R.fail("原密码错误");
         }
+        if (reqVO.getNewPassword().equals(reqVO.getOldPassword())) {
+            return R.fail("新密码不能与原密码相同");
+        }
         UserEntity update = new UserEntity();
         update.setId(userId);
         update.setPassword(PasswordUtil.encode(reqVO.getNewPassword()));
+        // 用户自己设置了密码，不再要求修改
+        update.setNeedChangePwd(YesNoEnum.NO.getCode());
         updateById(update);
         return R.ok();
     }

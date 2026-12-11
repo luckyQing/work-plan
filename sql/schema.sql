@@ -306,6 +306,7 @@ CREATE TABLE IF NOT EXISTS `t_user` (
     `dept` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '所属部门（字典值）',
     `role` varchar(20) COLLATE utf8mb4_general_ci DEFAULT 'USER' COMMENT '角色（字典值）',
     `status` tinyint unsigned DEFAULT '1' COMMENT '状态: 1启用 0禁用',
+    `need_change_pwd` tinyint unsigned NOT NULL DEFAULT '0' COMMENT '是否需要修改密码: 1是 0否（新增用户、管理员设置或重置密码后为1）',
     `create_id` bigint unsigned DEFAULT NULL COMMENT '创建人ID',
     `update_id` bigint unsigned DEFAULT NULL COMMENT '修改人ID',
     `create_time` datetime DEFAULT CURRENT_TIMESTAMP,

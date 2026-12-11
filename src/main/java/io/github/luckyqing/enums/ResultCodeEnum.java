@@ -18,6 +18,8 @@ public enum ResultCodeEnum {
     UNAUTHORIZED(401, "未登录"),
     /** 无权限 */
     FORBIDDEN(403, "无权限访问"),
+    /** 首次登录或密码被重置，需要先修改密码 */
+    PASSWORD_CHANGE_REQUIRED(428, "请先修改密码"),
     /** 失败 */
     FAIL(500, "失败");
 

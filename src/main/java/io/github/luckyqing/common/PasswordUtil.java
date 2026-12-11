@@ -1,56 +1,71 @@
 package io.github.luckyqing.common;
 
 import cn.hutool.crypto.digest.BCrypt;
-import cn.hutool.crypto.digest.DigestUtil;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.util.regex.Pattern;
+import java.security.SecureRandom;
 
 /**
- * 密码加密与校验
- * 新密码统一用 BCrypt（自带随机盐）保存；
- * 兼容历史数据中不加盐的 MD5（32 位十六进制），校验通过后由调用方改存为 BCrypt。
+ * 密码加密、校验，以及生成临时密码
+ * 密码统一用 BCrypt（自带随机盐）保存
  */
 public final class PasswordUtil {
 
     private PasswordUtil() {
     }
 
-    /** 历史 MD5 密码格式 */
-    private static final Pattern LEGACY_MD5 = Pattern.compile("^[0-9a-fA-F]{32}$");
-
     /** Hutool BCrypt 生成和校验的格式（$2a$） */
     private static final String BCRYPT_PREFIX = "$2a$";
+
+    /** 临时密码长度 */
+    private static final int TEMP_PASSWORD_LENGTH = 10;
+
+    /** 临时密码用的字母，去掉了容易看错的 I、O、l、o */
+    private static final String TEMP_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz";
+
+    /** 临时密码用的数字，去掉了容易看错的 0、1 */
+    private static final String TEMP_DIGITS = "23456789";
+
+    private static final String TEMP_CHARS = TEMP_LETTERS + TEMP_DIGITS;
+
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     /** 加密明文密码 */
     public static String encode(String rawPassword) {
         return BCrypt.hashpw(rawPassword, BCrypt.gensalt());
     }
 
-    /** 校验明文密码与已保存的密码是否匹配，支持 BCrypt 和历史 MD5 */
+    /** 校验明文密码与已保存的 BCrypt 密码是否匹配；保存的值不是 BCrypt 格式时按不匹配处理 */
     public static boolean matches(String rawPassword, String storedPassword) {
-        if (rawPassword == null || storedPassword == null) {
+        if (rawPassword == null || storedPassword == null || !storedPassword.startsWith(BCRYPT_PREFIX)) {
             return false;
         }
-        if (storedPassword.startsWith(BCRYPT_PREFIX)) {
-            try {
-                return BCrypt.checkpw(rawPassword, storedPassword);
-            } catch (IllegalArgumentException e) {
-                // 库中数据格式损坏时按不匹配处理
-                return false;
-            }
+        try {
+            return BCrypt.checkpw(rawPassword, storedPassword);
+        } catch (IllegalArgumentException e) {
+            // 库中数据格式损坏时按不匹配处理
+            return false;
         }
-        if (isLegacy(storedPassword)) {
-            byte[] expected = storedPassword.toLowerCase().getBytes(StandardCharsets.UTF_8);
-            byte[] actual = DigestUtil.md5Hex(rawPassword).getBytes(StandardCharsets.UTF_8);
-            return MessageDigest.isEqual(expected, actual);
-        }
-        return false;
     }
 
-    /** 已保存的密码是否为历史 MD5 格式，需要改存为 BCrypt */
-    public static boolean isLegacy(String storedPassword) {
-        return storedPassword != null && LEGACY_MD5.matcher(storedPassword).matches();
+    /** 生成临时密码（管理员重置密码用）：随机字母和数字，至少各含一个 */
+    public static String generateTemporary() {
+        char[] chars = new char[TEMP_PASSWORD_LENGTH];
+        chars[0] = randomChar(TEMP_LETTERS);
+        chars[1] = randomChar(TEMP_DIGITS);
+        for (int i = 2; i < chars.length; i++) {
+            chars[i] = randomChar(TEMP_CHARS);
+        }
+        // 打乱顺序，避免前两位固定是字母、数字
+        for (int i = chars.length - 1; i > 0; i--) {
+            int j = RANDOM.nextInt(i + 1);
+            char tmp = chars[i];
+            chars[i] = chars[j];
+            chars[j] = tmp;
+        }
+        return new String(chars);
+    }
+
+    private static char randomChar(String source) {
+        return source.charAt(RANDOM.nextInt(source.length()));
     }
 }

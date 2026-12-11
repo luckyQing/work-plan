@@ -6,18 +6,29 @@ import io.github.luckyqing.common.R;
 import io.github.luckyqing.common.UserContext;
 import io.github.luckyqing.enums.ResultCodeEnum;
 import org.apache.shiro.web.filter.authc.BasicHttpAuthenticationFilter;
+import org.apache.shiro.web.util.WebUtils;
 import org.springframework.http.HttpStatus;
 
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.util.Collections;
+import java.util.Set;
 
 /**
  * JWT 过滤器
- * 从请求头提取 token，交给 Shiro 认证
+ * 从请求头提取 token，交给 Shiro 认证；
+ * 需要先修改密码的 token（首次登录或密码被重置）只能调用修改密码接口
  */
 public class JwtFilter extends BasicHttpAuthenticationFilter {
+
+    /** 需要先修改密码时仍然允许调用的接口（不含 context-path） */
+    private static final Set<String> PASSWORD_CHANGE_ALLOWED_PATHS =
+            Collections.singleton("/api/user/changePassword");
+
+    /** request 属性：本次请求因为需要先修改密码而被拒绝 */
+    private static final String ATTR_PASSWORD_CHANGE_REQUIRED = JwtFilter.class.getName() + ".passwordChangeRequired";
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -43,15 +54,21 @@ public class JwtFilter extends BasicHttpAuthenticationFilter {
 
     @Override
     protected boolean isAccessAllowed(ServletRequest request, ServletResponse response, Object mappedValue) {
-        if (isLoginAttempt(request, response)) {
-            try {
-                executeLogin(request, response);
-                return true;
-            } catch (Exception e) {
-                return false;
-            }
+        if (!isLoginAttempt(request, response)) {
+            return false;
         }
-        return false;
+        try {
+            executeLogin(request, response);
+        } catch (Exception e) {
+            return false;
+        }
+        HttpServletRequest httpRequest = (HttpServletRequest) request;
+        if (JwtUtil.isPasswordChangeRequired(getToken(httpRequest))
+                && !PASSWORD_CHANGE_ALLOWED_PATHS.contains(WebUtils.getPathWithinApplication(httpRequest))) {
+            request.setAttribute(ATTR_PASSWORD_CHANGE_REQUIRED, Boolean.TRUE);
+            return false;
+        }
+        return true;
     }
 
     @Override
@@ -59,7 +76,10 @@ public class JwtFilter extends BasicHttpAuthenticationFilter {
         HttpServletResponse res = (HttpServletResponse) response;
         res.setContentType("application/json;charset=UTF-8");
         res.setStatus(HttpStatus.OK.value());
-        res.getWriter().write(objectMapper.writeValueAsString(R.fail(ResultCodeEnum.UNAUTHORIZED, "未登录或登录已过期")));
+        R<Void> body = Boolean.TRUE.equals(request.getAttribute(ATTR_PASSWORD_CHANGE_REQUIRED))
+                ? R.fail(ResultCodeEnum.PASSWORD_CHANGE_REQUIRED, ResultCodeEnum.PASSWORD_CHANGE_REQUIRED.getMsg())
+                : R.fail(ResultCodeEnum.UNAUTHORIZED, "未登录或登录已过期");
+        res.getWriter().write(objectMapper.writeValueAsString(body));
         return false;
     }
 

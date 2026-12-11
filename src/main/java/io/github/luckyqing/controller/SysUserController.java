@@ -10,6 +10,7 @@ import io.github.luckyqing.vo.user.UserPageReqVO;
 import io.github.luckyqing.vo.user.UserRespVO;
 import io.github.luckyqing.vo.user.UserSaveReqVO;
 import io.github.luckyqing.resposity.UserResposity;
+import io.github.luckyqing.service.AuthService;
 import io.github.luckyqing.service.DataReferenceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -30,6 +31,9 @@ public class SysUserController {
 
     @Autowired
     private DataReferenceService dataReferenceService;
+
+    @Autowired
+    private AuthService authService;
 
     /**
      * 查询用户列表
@@ -101,6 +105,19 @@ public class SysUserController {
     public R<Void> delete(@PathVariable Long id) {
         dataReferenceService.deleteUser(id);
         return R.ok();
+    }
+
+    /**
+     * 重置用户密码（管理员用）
+     * 改为随机临时密码并返回，用户下次登录时必须修改；临时密码只返回这一次
+     *
+     * @param id 用户ID
+     * @return 临时密码
+     */
+    @PostMapping("/{id}/resetPassword")
+    @RequiresRoles(RoleConstants.ADMIN)
+    public R<String> resetPassword(@PathVariable Long id) {
+        return R.ok(authService.resetPassword(id));
     }
 
     /**

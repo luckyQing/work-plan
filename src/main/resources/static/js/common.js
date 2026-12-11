@@ -40,6 +40,8 @@ function api(url, method, body) {
     if (body) opts.body = JSON.stringify(body);
     return fetch(url, opts).then(function(r) { return r.json(); }).then(function(data) {
         if (data.code === 401) { toLogin(); throw new Error('未登录'); }
+        // 428：需要先修改密码（如登录后被管理员重置），回登录页走修改密码流程
+        if (data.code === 428) { toLogin(); throw new Error('需要先修改密码'); }
         return data;
     });
 }

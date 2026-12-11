@@ -144,6 +144,13 @@
     fetch('api/permission/menus', {
         headers: { 'Authorization': 'Bearer ' + token }
     }).then(function(r) { return r.json(); }).then(function(res) {
+        // 401 登录失效、428 需要先修改密码：回登录页
+        if (res.code === 401 || res.code === 428) {
+            localStorage.removeItem('token');
+            localStorage.removeItem('currentUser');
+            location.href = 'login.html';
+            return;
+        }
         if (res.code === 200 && res.data) {
             var paths = res.data.map(function(m) { return m.permPath; }).filter(Boolean);
             renderMenus(paths);

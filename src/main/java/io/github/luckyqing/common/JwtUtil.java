@@ -20,14 +20,20 @@ public class JwtUtil {
     /** 过期时间：24小时 */
     private static final long EXPIRE_MS = 24 * 60 * 60 * 1000L;
 
+    /** 声明：需要先修改密码。带这个声明的 token 只能调用修改密码接口 */
+    private static final String CLAIM_MUST_CHANGE_PASSWORD = "mustChangePwd";
+
     /**
      * 生成 JWT token
+     *
+     * @param mustChangePassword 是否需要先修改密码（首次登录或密码被重置）
      */
-    public static String generateToken(Long userId, String username, String role) {
+    public static String generateToken(Long userId, String username, String role, boolean mustChangePassword) {
         return Jwts.builder()
                 .setSubject(String.valueOf(userId))
                 .claim("username", username)
                 .claim("role", role)
+                .claim(CLAIM_MUST_CHANGE_PASSWORD, mustChangePassword)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + EXPIRE_MS))
                 .signWith(KEY, SignatureAlgorithm.HS256)
@@ -44,6 +50,14 @@ public class JwtUtil {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /**
+     * token 是否带有"需要先修改密码"声明；token 无效时返回 false（由认证环节拒绝）
+     */
+    public static boolean isPasswordChangeRequired(String token) {
+        Claims claims = parseToken(token);
+        return claims != null && Boolean.TRUE.equals(claims.get(CLAIM_MUST_CHANGE_PASSWORD, Boolean.class));
     }
 
     /**

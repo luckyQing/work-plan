@@ -38,7 +38,7 @@
         <h3 id="userModalTitle">新增用户</h3>
         <input type="hidden" id="userId">
         <div class="form-group"><label>用户名</label><input type="text" id="formUsername"></div>
-        <div class="form-group"><label>密码（修改时留空则不更新）</label><input type="password" id="formPassword"></div>
+        <div class="form-group"><label>密码（修改时留空则不更新；设置后用户下次登录须修改）</label><input type="password" id="formPassword"></div>
         <div class="form-group"><label>姓名</label><input type="text" id="formRealName"></div>
         <div class="form-group"><label>部门</label><select id="formDept"></select></div>
         <div class="form-group"><label>角色</label>
@@ -106,7 +106,10 @@ function fetchUserPage(page) {
     });
 }
 
+var pageUsers = []; // 当前页用户，重置密码时按 ID 取姓名
+
 function renderUserRows(users) {
+    pageUsers = users;
     var tbody = document.getElementById('userTableBody');
     tbody.innerHTML = '';
     users.forEach(function(u) {
@@ -123,6 +126,7 @@ function renderUserRows(users) {
             '<td>' + time + '</td>' +
             '<td class="actions">' +
                 '<button class="btn btn-sm btn-primary" onclick="showEditModal(\'' + u.id + '\')">编辑</button>' +
+                '<button class="btn btn-sm" onclick="resetPassword(\'' + u.id + '\')">重置密码</button>' +
                 '<button class="btn btn-sm btn-danger" onclick="deleteUser(\'' + u.id + '\')">删除</button>' +
             '</td></tr>';
     });
@@ -176,6 +180,18 @@ function saveUser() {
     api('api/user', method, data).then(function(res) {
         if (res.code === 200) { closeModal(); loadUsers(true); }
         else { alert(res.msg); }
+    });
+}
+
+/** 重置密码：后端生成临时密码，只显示这一次；用户用它登录后必须修改密码 */
+function resetPassword(id) {
+    var user = pageUsers.find(function(u) { return String(u.id) === String(id); });
+    var name = user ? user.realName : id;
+    if (!confirm('确定重置「' + name + '」的密码？重置后原密码失效，对方下次登录时必须修改密码。')) return;
+    api('api/user/' + id + '/resetPassword', 'POST').then(function(res) {
+        if (res.code !== 200) { alert(res.msg); return; }
+        // 用 prompt 显示，方便选中复制
+        prompt('临时密码只显示这一次，请复制后告知「' + name + '」：', res.data);
     });
 }
 
